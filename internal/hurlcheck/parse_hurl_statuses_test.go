@@ -3,6 +3,7 @@ package hurlcheck
 import (
 	"os"
 	"path/filepath"
+	"strings"
 	"testing"
 )
 
@@ -88,5 +89,15 @@ HTTP 204
 	}
 	if len(statuses) != 4 {
 		t.Fatalf("expected 4 statuses, got %d", len(statuses))
+	}
+}
+
+func TestParseHurlStatuses_LineTooLong(t *testing.T) {
+	// A line longer than bufio.Scanner's default 64 KiB token limit → read error.
+	dir := t.TempDir()
+	f := filepath.Join(dir, "long.hurl")
+	os.WriteFile(f, []byte("GET http://x/"+strings.Repeat("a", 128*1024)+"\nHTTP 200\n"), 0o644)
+	if _, err := ParseHurlStatuses(f); err == nil {
+		t.Fatal("expected read error for an over-long line")
 	}
 }

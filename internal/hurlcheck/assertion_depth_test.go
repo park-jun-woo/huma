@@ -3,6 +3,7 @@ package hurlcheck
 import (
 	"os"
 	"path/filepath"
+	"strings"
 	"testing"
 )
 
@@ -107,5 +108,32 @@ HTTP 400
 	adv := RerunAdvisories(entries)
 	if len(adv) == 0 {
 		t.Fatal("expected at least one advisory for copy-pasted entry")
+	}
+}
+
+func TestParseHurlEntries_FileNotFound(t *testing.T) {
+	if _, err := ParseHurlEntries(filepath.Join(t.TempDir(), "missing.hurl")); err == nil {
+		t.Fatal("expected error for missing file")
+	}
+}
+
+func TestParseHurlEntries_LineTooLong(t *testing.T) {
+	// A single line longer than the 1 MiB scanner buffer makes sc.Err() non-nil.
+	f := writeHurl(t, "GET http://x/"+strings.Repeat("a", 2*1024*1024)+"\n")
+	if _, err := ParseHurlEntries(f); err == nil {
+		t.Fatal("expected read error for an over-long line")
+	}
+}
+
+func TestMinAGrade_EmptyStatuses(t *testing.T) {
+	if g := MinAGrade([]HurlEntry{{Status: 200}}, nil); g != 0 {
+		t.Fatalf("empty status set → %d, want 0", g)
+	}
+}
+
+func TestRerunAdvisories_SkipsSkippedAndStatuslessEntries(t *testing.T) {
+	entries := []HurlEntry{{Status: 0}, {Status: 200, Skip: true}}
+	if adv := RerunAdvisories(entries); len(adv) != 0 {
+		t.Fatalf("expected no advisories, got %v", adv)
 	}
 }
