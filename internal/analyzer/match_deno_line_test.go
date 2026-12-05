@@ -19,3 +19,11 @@ func TestMatchDenoLine(t *testing.T) {
 		}
 	}
 }
+
+// A status literal too large for int makes strconv.Atoi fail; the pattern is
+// skipped and the line reports no status.
+func TestMatchDenoLine_AtoiOverflow(t *testing.T) {
+	if got := matchDenoLine("new Response(x, { status: 99999999999999999999 })"); got != 0 {
+		t.Fatalf("overflowing status: got %d, want 0", got)
+	}
+}

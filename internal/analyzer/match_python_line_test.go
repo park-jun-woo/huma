@@ -50,3 +50,26 @@ func TestMatchPythonLine_FlaskPatterns(t *testing.T) {
 		})
 	}
 }
+
+// A status literal too large for int makes strconv.Atoi fail; the pattern is
+// skipped and the line reports no status.
+func TestMatchPythonLine_AtoiOverflow(t *testing.T) {
+	if got := matchPythonLine("abort(99999999999999999999)"); got != 0 {
+		t.Fatalf("overflowing status: got %d, want 0", got)
+	}
+}
+
+func TestMatchPythonLine_DjangoAndDRF(t *testing.T) {
+	cases := map[string]int{
+		"return HttpResponseNotFound('missing')": 404, // Django response class
+		"raise Http404('missing')":               404, // Django exception
+		"raise PermissionDenied":                 403, // Django exception (no call parens)
+		"raise NotFound('missing')":              404, // DRF exception
+		"raise Throttled(wait=5)":                429, // DRF exception
+	}
+	for line, want := range cases {
+		if got := matchPythonLine(line); got != want {
+			t.Errorf("matchPythonLine(%q) = %d, want %d", line, got, want)
+		}
+	}
+}

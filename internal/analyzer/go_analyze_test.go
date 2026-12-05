@@ -535,3 +535,36 @@ func Handler(c interface{}) error {
 		t.Fatal("expected 204 from SendStatus")
 	}
 }
+
+func TestGoAnalyzer_BodylessHandler(t *testing.T) {
+	src := "package main\n\nfunc Handler(c interface{})\n"
+	dir := t.TempDir()
+	file := filepath.Join(dir, "handler.go")
+	os.WriteFile(file, []byte(src), 0o644)
+
+	branches, err := (&GoAnalyzer{}).Analyze(file, "Handler", 0, 0)
+	if err != nil || branches != nil {
+		t.Fatalf("bodyless handler → (nil, nil), got (%v, %v)", branches, err)
+	}
+}
+
+func TestGoAnalyzer_ResponseCallWithoutArgs(t *testing.T) {
+	src := `package main
+
+func Handler(c interface{}) {
+	c.JSON()
+	c.Status(204)
+}
+`
+	dir := t.TempDir()
+	file := filepath.Join(dir, "handler.go")
+	os.WriteFile(file, []byte(src), 0o644)
+
+	branches, err := (&GoAnalyzer{}).Analyze(file, "Handler", 0, 0)
+	if err != nil {
+		t.Fatalf("unexpected error: %v", err)
+	}
+	if len(branches) != 1 || branches[0].Status != 204 {
+		t.Fatalf("got %+v, want one 204 branch", branches)
+	}
+}

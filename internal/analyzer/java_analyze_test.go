@@ -453,3 +453,21 @@ func TestJavaAnalyzer_MixedSpringQuarkus(t *testing.T) {
 		t.Fatal("expected 404")
 	}
 }
+
+// Two lines whose (line*1000 + code) keys collide exercise the per-line dedup
+// guard: line 1 with code 1404 and line 2 with code 404 share key 2404.
+func TestJavaAnalyzer_DedupKeyCollision(t *testing.T) {
+	src := "return ResponseEntity.status(1404).build();\nreturn ResponseEntity.status(404).build();\n"
+	dir := t.TempDir()
+	file := filepath.Join(dir, "handler.java")
+	os.WriteFile(file, []byte(src), 0o644)
+
+	a := &JavaAnalyzer{}
+	branches, err := a.Analyze(file, "handler", 0, 0)
+	if err != nil {
+		t.Fatalf("unexpected error: %v", err)
+	}
+	if len(branches) == 0 || branches[0].Status != 1404 || branches[0].Line != 1 {
+		t.Fatalf("expected first branch 1404@L1, got %+v", branches)
+	}
+}

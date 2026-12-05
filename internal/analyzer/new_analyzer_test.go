@@ -1,6 +1,9 @@
 package analyzer
 
-import "testing"
+import (
+	"fmt"
+	"testing"
+)
 
 func TestNewAnalyzer_Go(t *testing.T) {
 	for _, lang := range []string{"go", "fiber", "echo"} {
@@ -64,5 +67,22 @@ func TestNewAnalyzer_Unsupported(t *testing.T) {
 	a := NewAnalyzer("cobol")
 	if a != nil {
 		t.Fatalf("expected nil for unsupported lang, got %T", a)
+	}
+}
+
+func TestNewAnalyzer_JavaDotnetPhp(t *testing.T) {
+	cases := map[string]Analyzer{
+		"java": &JavaAnalyzer{}, "spring": &JavaAnalyzer{}, "quarkus": &JavaAnalyzer{},
+		"dotnet": &DotnetAnalyzer{}, "aspnet": &DotnetAnalyzer{}, "csharp": &DotnetAnalyzer{},
+		"php": &PhpAnalyzer{}, "laravel": &PhpAnalyzer{},
+	}
+	for lang, want := range cases {
+		got := NewAnalyzer(lang)
+		if got == nil {
+			t.Fatalf("NewAnalyzer(%q) = nil", lang)
+		}
+		if gotT, wantT := fmt.Sprintf("%T", got), fmt.Sprintf("%T", want); gotT != wantT {
+			t.Fatalf("NewAnalyzer(%q) = %s, want %s", lang, gotT, wantT)
+		}
 	}
 }

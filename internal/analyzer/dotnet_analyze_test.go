@@ -449,3 +449,21 @@ func TestDotnetAnalyzer_AllControllerMethods(t *testing.T) {
 		}
 	}
 }
+
+// Two lines whose (line*1000 + code) keys collide exercise the per-line dedup
+// guard: line 1 with code 1404 and line 2 with code 404 share key 2404.
+func TestDotnetAnalyzer_DedupKeyCollision(t *testing.T) {
+	src := "return StatusCode(1404);\nreturn StatusCode(404);\n"
+	dir := t.TempDir()
+	file := filepath.Join(dir, "handler.cs")
+	os.WriteFile(file, []byte(src), 0o644)
+
+	a := &DotnetAnalyzer{}
+	branches, err := a.Analyze(file, "handler", 0, 0)
+	if err != nil {
+		t.Fatalf("unexpected error: %v", err)
+	}
+	if len(branches) == 0 || branches[0].Status != 1404 || branches[0].Line != 1 {
+		t.Fatalf("expected first branch 1404@L1, got %+v", branches)
+	}
+}
