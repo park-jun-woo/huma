@@ -13,7 +13,8 @@ import (
 	"github.com/park-jun-woo/reins/pkg/quest"
 )
 
-// Prepare decodes the raw submission into an evaluation Context. The raw bytes are
+// Prepare decodes the raw submission into an evaluation Context. The run-mode flag
+// (reins auto) is ignored: huma's gate decision does not depend on it. The raw bytes are
 // the .hurl file PATH (empty → the conventional path is derived; see locateHurl).
 // Prepare is G5-clean: it never starts a server or runs hurl — only text parsing
 // and file reads. Server build/start, hurl execution, and coverage collection are
@@ -22,7 +23,7 @@ import (
 //   - missing .hurl    → OutFail/H-01 (a missing submission is a Prepare-stage
 //     failure; fail-fast here keeps Evaluate from special-casing a nil submission
 //     and mirrors bak/cmd/verify's H-01 exit).
-func (humaDef) Prepare(s *quest.Session, it *quest.Item, raw []byte) (gate.Context, *quest.Verdict, error) {
+func (humaDef) Prepare(s *quest.Session, it *quest.Item, raw []byte, _ bool) (gate.Context, *quest.Verdict, error) {
 	var ep scanner.Endpoint
 	if err := it.DecodePayload(&ep); err != nil {
 		return gate.Context{}, nil, err

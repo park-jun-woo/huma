@@ -12,7 +12,7 @@ import (
 )
 
 // Version is the build-time default, overridable via -ldflags "-X main.Version=...".
-var Version = "v0.3.0"
+var Version = "v0.3.1"
 
 func main() {
 	def := humaquest.Def()

@@ -69,7 +69,7 @@ type fakeDef struct {
 func (d *fakeDef) Seed(args []string) ([]*quest.Item, error)               { return nil, nil }
 func (d *fakeDef) Render(s *quest.Session, it *quest.Item) (string, error) { return "", nil }
 func (d *fakeDef) Rules() []gate.Rule                                      { return nil }
-func (d *fakeDef) Prepare(s *quest.Session, it *quest.Item, raw []byte) (gate.Context, *quest.Verdict, error) {
+func (d *fakeDef) Prepare(s *quest.Session, it *quest.Item, raw []byte, auto bool) (gate.Context, *quest.Verdict, error) {
 	if d.prepErr != nil {
 		return gate.Context{}, nil, d.prepErr
 	}
@@ -98,7 +98,7 @@ type nonEvalDef struct {
 func (d nonEvalDef) Seed(args []string) ([]*quest.Item, error)               { return nil, nil }
 func (d nonEvalDef) Render(s *quest.Session, it *quest.Item) (string, error) { return "", nil }
 func (d nonEvalDef) Rules() []gate.Rule                                      { return d.rules }
-func (d nonEvalDef) Prepare(s *quest.Session, it *quest.Item, raw []byte) (gate.Context, *quest.Verdict, error) {
+func (d nonEvalDef) Prepare(s *quest.Session, it *quest.Item, raw []byte, auto bool) (gate.Context, *quest.Verdict, error) {
 	return gate.Context{}, nil, nil
 }
 

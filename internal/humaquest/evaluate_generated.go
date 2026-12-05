@@ -15,7 +15,7 @@ import (
 // Evaluate. The generate branch reuses the exact same gate authority (only the gate
 // originates PASS).
 func evaluateGenerated(def gate.Definition, s *quest.Session, it *quest.Item, cov *adapter.CoverageResult) (quest.Verdict, error) {
-	ctx, short, err := def.Prepare(s, it, nil)
+	ctx, short, err := def.Prepare(s, it, nil, true)
 	if err != nil {
 		return quest.Verdict{}, err
 	}

@@ -39,7 +39,7 @@ func coverItem(def gate.Definition, probe coverageProbe, s *quest.Session, it *q
 
 	// Build the Context via the SAME Prepare the submit path uses. Pass an empty raw
 	// so locateHurl derives the conventional .hurl path (matching Measure's lookup).
-	ctx, short, err := def.Prepare(s, it, nil)
+	ctx, short, err := def.Prepare(s, it, nil, true)
 	if err != nil {
 		return quest.Verdict{}, err
 	}

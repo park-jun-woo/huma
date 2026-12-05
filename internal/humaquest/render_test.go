@@ -4,6 +4,7 @@ import (
 	"encoding/json"
 	"os"
 	"path/filepath"
+	"reflect"
 	"strings"
 	"testing"
 
@@ -170,7 +171,7 @@ func TestRender_ReadOnly(t *testing.T) {
 		t.Fatalf("Render mutated Log length: %d → %d", len(beforeLog), len(it.Log))
 	}
 	for i := range beforeLog {
-		if it.Log[i] != beforeLog[i] {
+		if !reflect.DeepEqual(it.Log[i], beforeLog[i]) {
 			t.Errorf("Render mutated Log[%d]: %+v → %+v", i, beforeLog[i], it.Log[i])
 		}
 	}

@@ -69,7 +69,7 @@ func TestPrepare_HappyPath(t *testing.T) {
 	ep.Handler = "ListUsers"
 	it := prepItem(t, ep)
 
-	ctx, verdict, err := (humaDef{}).Prepare(nil, it, nil)
+	ctx, verdict, err := (humaDef{}).Prepare(nil, it, nil, false)
 	if err != nil {
 		t.Fatalf("Prepare: %v", err)
 	}
@@ -110,7 +110,7 @@ func TestPrepare_RawPathVerbatim(t *testing.T) {
 	hurlPath := writeTempFile(t, "custom.hurl", validHurl)
 
 	it := prepItem(t, prepEndpoint())
-	ctx, verdict, err := (humaDef{}).Prepare(nil, it, []byte("  "+hurlPath+"  "))
+	ctx, verdict, err := (humaDef{}).Prepare(nil, it, []byte("  "+hurlPath+"  "), false)
 	if err != nil {
 		t.Fatalf("Prepare: %v", err)
 	}
@@ -144,7 +144,7 @@ func TestPrepare_Exempt_ShortCircuitsSkip(t *testing.T) {
 	ep.Responses = json.RawMessage(`[{"status":200,"line":1}]`)
 	it := prepItem(t, ep)
 
-	ctx, verdict, err := (humaDef{}).Prepare(nil, it, nil)
+	ctx, verdict, err := (humaDef{}).Prepare(nil, it, nil, false)
 	if err != nil {
 		t.Fatalf("Prepare: %v", err)
 	}
@@ -163,7 +163,7 @@ func TestPrepare_MissingHurl_FailsH01(t *testing.T) {
 	chdir(t, t.TempDir())
 
 	it := prepItem(t, prepEndpoint())
-	ctx, verdict, err := (humaDef{}).Prepare(nil, it, nil)
+	ctx, verdict, err := (humaDef{}).Prepare(nil, it, nil, false)
 	if err != nil {
 		t.Fatalf("Prepare: %v", err)
 	}
@@ -184,7 +184,7 @@ func TestPrepare_MissingHurl_FailsH01(t *testing.T) {
 func TestPrepare_DecodePayloadError(t *testing.T) {
 	chdir(t, t.TempDir())
 	it := &quest.Item{Key: "bad", State: quest.TODO, Payload: json.RawMessage(`{"id": 12345`)}
-	if _, _, err := (humaDef{}).Prepare(nil, it, nil); err == nil {
+	if _, _, err := (humaDef{}).Prepare(nil, it, nil, false); err == nil {
 		t.Fatal("expected DecodePayload error, got nil")
 	}
 }
@@ -197,7 +197,7 @@ func TestPrepare_ParseErrorPropagates(t *testing.T) {
 	hurlPath := writeTempFile(t, "huge.hurl", strings.Repeat("A", 2*1024*1024))
 
 	it := prepItem(t, prepEndpoint())
-	_, _, err := (humaDef{}).Prepare(nil, it, []byte(hurlPath))
+	_, _, err := (humaDef{}).Prepare(nil, it, []byte(hurlPath), false)
 	if err == nil {
 		t.Fatal("expected parse error to propagate from Prepare")
 	}
