@@ -51,3 +51,21 @@ func TestLoadUnreachable_DropsIncomplete(t *testing.T) {
 		t.Fatal("incomplete entry must not be exempt")
 	}
 }
+
+func TestLoadUnreachable_ReadError(t *testing.T) {
+	chdir(t)
+	// unreachable.yaml as a directory: ReadFile fails with a non-NotExist error.
+	os.MkdirAll(filepath.Join(".huma", "unreachable.yaml"), 0o755)
+	if _, err := LoadUnreachable(); err == nil {
+		t.Fatal("expected read error")
+	}
+}
+
+func TestLoadUnreachable_InvalidYAML(t *testing.T) {
+	chdir(t)
+	os.MkdirAll(".huma", 0o755)
+	os.WriteFile(filepath.Join(".huma", "unreachable.yaml"), []byte("endpoint: [unclosed\n"), 0o644)
+	if _, err := LoadUnreachable(); err == nil {
+		t.Fatal("expected yaml error")
+	}
+}
