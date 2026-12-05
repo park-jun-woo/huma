@@ -133,3 +133,16 @@ func TestExtractResponseFields_NestedRef(t *testing.T) {
 		t.Fatal("expected $.data.name — string")
 	}
 }
+
+func TestExtractResponseFields_SkipsNonMapProperty(t *testing.T) {
+	schema := map[string]interface{}{
+		"properties": map[string]interface{}{
+			"bad": "not-a-map",
+			"id":  map[string]interface{}{"type": "integer"},
+		},
+	}
+	fields := extractResponseFields(schema, nil)
+	if len(fields) != 1 || fields[0].Path != "$.id" {
+		t.Fatalf("expected only $.id, got %v", fields)
+	}
+}

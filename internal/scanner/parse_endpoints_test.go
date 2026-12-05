@@ -36,3 +36,14 @@ func TestParseEndpoints_Empty(t *testing.T) {
 		t.Fatalf("expected 0, got %d", len(eps))
 	}
 }
+
+func TestParseEndpoints_OpenAPI(t *testing.T) {
+	data := []byte("openapi: 3.0.0\npaths:\n  /users:\n    get:\n      operationId: ListUsers\n")
+	eps, err := ParseEndpoints(data)
+	if err != nil {
+		t.Fatalf("unexpected error: %v", err)
+	}
+	if len(eps) != 1 || eps[0].Method != "GET" || eps[0].Handler != "ListUsers" {
+		t.Fatalf("unexpected endpoints: %+v", eps)
+	}
+}

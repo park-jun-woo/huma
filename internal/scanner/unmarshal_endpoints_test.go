@@ -27,3 +27,24 @@ func TestParseEndpointList_EmptyAndMissing(t *testing.T) {
 		}
 	})
 }
+
+func TestParseEndpointList_YAMLArray(t *testing.T) {
+	data := []byte("- method: GET\n  path: /users\n- method: POST\n  path: /users\n")
+	raw, err := parseEndpointList(data)
+	if err != nil {
+		t.Fatalf("unexpected error: %v", err)
+	}
+	if len(raw) != 2 {
+		t.Fatalf("expected 2 entries, got %d", len(raw))
+	}
+}
+
+func TestParseEndpointList_JSONArray(t *testing.T) {
+	raw, err := parseEndpointList([]byte(`[{"method":"GET","path":"/users"}]`))
+	if err != nil {
+		t.Fatalf("unexpected error: %v", err)
+	}
+	if len(raw) != 1 || raw[0].Method != "GET" || raw[0].Path != "/users" {
+		t.Fatalf("unexpected entries: %+v", raw)
+	}
+}

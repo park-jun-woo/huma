@@ -217,3 +217,24 @@ const data = await req.json()`)
 		t.Errorf("method = %s, want POST (default)", eps[0].Method)
 	}
 }
+
+func TestParseEdgeFunctions_MissingDir(t *testing.T) {
+	if _, err := ParseEdgeFunctions(filepath.Join(t.TempDir(), "nope")); err == nil {
+		t.Fatal("expected error for missing directory")
+	}
+}
+
+func TestParseEdgeFunctions_SkipsFilesAndUnreadableEntry(t *testing.T) {
+	dir := t.TempDir()
+	// a plain file at the top level is not a function directory
+	os.WriteFile(filepath.Join(dir, "README.md"), []byte("x"), 0o644)
+	// index.ts exists but is a directory → Stat succeeds, ReadFile fails
+	os.MkdirAll(filepath.Join(dir, "weird", "index.ts"), 0o755)
+	eps, err := ParseEdgeFunctions(dir)
+	if err != nil {
+		t.Fatalf("unexpected error: %v", err)
+	}
+	if len(eps) != 0 {
+		t.Fatalf("expected no endpoints, got %+v", eps)
+	}
+}

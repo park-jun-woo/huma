@@ -158,3 +158,23 @@ func TestExtractFieldsFromOp_SortedOutput(t *testing.T) {
 		t.Fatalf("expected sorted: $.z_field second, got %s", fields[1].Path)
 	}
 }
+
+func TestExtractFieldsFromOp_NonMapJSONContentAndSchema(t *testing.T) {
+	op := map[string]interface{}{
+		"responses": map[string]interface{}{
+			// application/json is not a map → skipped
+			"200": map[string]interface{}{
+				"content": map[string]interface{}{"application/json": "oops"},
+			},
+			// schema is not a map → skipped
+			"201": map[string]interface{}{
+				"content": map[string]interface{}{
+					"application/json": map[string]interface{}{"schema": "oops"},
+				},
+			},
+		},
+	}
+	if fields := extractFieldsFromOp(op, nil); fields != nil {
+		t.Fatalf("expected nil, got %v", fields)
+	}
+}

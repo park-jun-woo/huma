@@ -218,3 +218,34 @@ info:
 		t.Fatal("expected error for missing paths")
 	}
 }
+
+func TestParseOpenAPI_InvalidYAML(t *testing.T) {
+	if _, err := parseOpenAPI([]byte("paths: [unclosed\n")); err == nil {
+		t.Fatal("expected unmarshal error")
+	}
+}
+
+func TestParseOpenAPI_PathsNotMap(t *testing.T) {
+	if _, err := parseOpenAPI([]byte("paths:\n  - /users\n")); err == nil {
+		t.Fatal("expected error for non-map paths")
+	}
+}
+
+func TestParseOpenAPI_SkipsMalformedEntries(t *testing.T) {
+	data := []byte(`paths:
+  /bad: "not-a-map"
+  /users:
+    parameters:
+      - name: q
+    get: "not-a-map"
+    post:
+      operationId: CreateUser
+`)
+	eps, err := parseOpenAPI(data)
+	if err != nil {
+		t.Fatalf("unexpected error: %v", err)
+	}
+	if len(eps) != 1 || eps[0].Handler != "CreateUser" {
+		t.Fatalf("expected only CreateUser, got %+v", eps)
+	}
+}
