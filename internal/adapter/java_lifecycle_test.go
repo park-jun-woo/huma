@@ -232,3 +232,76 @@ func TestCollectPackageLines(t *testing.T) {
 		t.Error("non-matching source file should be skipped")
 	}
 }
+
+func TestJavaStop_AlreadyExited(t *testing.T) {
+	a := &JavaAdapter{cfg: &config.ServerConfig{Start: "true"}, jacocoDir: t.TempDir()}
+	if err := a.Start(); err != nil {
+		t.Fatalf("start: %v", err)
+	}
+	a.proc.Wait()
+	if err := a.Stop(); err != nil {
+		t.Fatalf("unexpected error: %v", err)
+	}
+}
+
+func TestJavaReset_MkdirAllError(t *testing.T) {
+	parent := filepath.Join(t.TempDir(), "parent")
+	os.MkdirAll(parent, 0o755)
+	os.Chmod(parent, 0o555)
+	t.Cleanup(func() { os.Chmod(parent, 0o755) })
+	a := &JavaAdapter{jacocoDir: filepath.Join(parent, "jacoco")}
+	if err := a.Reset(); err == nil {
+		t.Fatal("expected error from MkdirAll")
+	}
+}
+
+func TestJavaStart_AbsDirError(t *testing.T) {
+	// filepath.Abs on a relative path needs os.Getwd, which fails once the
+	// working directory has been deleted.
+	tmpDir := t.TempDir()
+	orig, _ := os.Getwd()
+	t.Cleanup(func() { os.Chdir(orig) })
+	os.Chdir(tmpDir)
+	os.RemoveAll(tmpDir)
+
+	a := &JavaAdapter{cfg: &config.ServerConfig{Start: "sleep 30"}, jacocoDir: "relative/jacoco"}
+	if err := a.Start(); err == nil {
+		if a.proc != nil {
+			a.proc.Process.Kill()
+			a.proc.Wait()
+		}
+		t.Fatal("expected abs jacoco dir error")
+	}
+}
+
+func TestResolveJacocoAgent_ProjectDirFallback(t *testing.T) {
+	t.Setenv("HOME", t.TempDir()) // no ~/.m2 agent jars
+	prevWd, _ := os.Getwd()
+	t.Cleanup(func() { os.Chdir(prevWd) })
+	work := t.TempDir()
+	os.Chdir(work)
+
+	// nothing anywhere → ""
+	if got := resolveJacocoAgent(nil); got != "" {
+		t.Fatalf("expected empty agent path, got %q", got)
+	}
+
+	// target/jacoco-agent/*.jar is found
+	os.MkdirAll(filepath.Join("target", "jacoco-agent"), 0o755)
+	os.WriteFile(filepath.Join("target", "jacoco-agent", "agent.jar"), []byte("x"), 0o644)
+	if got := resolveJacocoAgent(nil); got != filepath.Join("target", "jacoco-agent", "agent.jar") {
+		t.Fatalf("expected project agent jar, got %q", got)
+	}
+}
+
+func TestResolveJacocoAgent_MavenRepo(t *testing.T) {
+	home := t.TempDir()
+	t.Setenv("HOME", home)
+	dir := filepath.Join(home, ".m2", "repository", "org", "jacoco", "org.jacoco.agent", "0.8.11")
+	os.MkdirAll(dir, 0o755)
+	jar := filepath.Join(dir, "org.jacoco.agent-0.8.11-runtime.jar")
+	os.WriteFile(jar, []byte("x"), 0o644)
+	if got := resolveJacocoAgent(nil); got != jar {
+		t.Fatalf("expected %s, got %s", jar, got)
+	}
+}

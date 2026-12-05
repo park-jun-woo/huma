@@ -77,3 +77,22 @@ func TestNodeCollect_ParseIstanbulError(t *testing.T) {
 		t.Fatal("expected error")
 	}
 }
+
+func TestNodeCollect_ReportWritesNothing(t *testing.T) {
+	// A fake `npx` that exits 0 without producing coverage-final.json makes
+	// ParseIstanbul fail.
+	tmpDir := t.TempDir()
+	orig, _ := os.Getwd()
+	t.Cleanup(func() { os.Chdir(orig) })
+	os.Chdir(tmpDir)
+
+	binDir := filepath.Join(tmpDir, "bin")
+	os.MkdirAll(binDir, 0o755)
+	os.WriteFile(filepath.Join(binDir, "npx"), []byte("#!/bin/bash\nexit 0\n"), 0o755)
+	t.Setenv("PATH", binDir+":"+os.Getenv("PATH"))
+
+	a := &NodeAdapter{cfg: &config.ServerConfig{}, coverDir: filepath.Join(tmpDir, "v8cov")}
+	if _, err := a.Collect("handler.js", 1, 5); err == nil {
+		t.Fatal("expected parse istanbul error")
+	}
+}

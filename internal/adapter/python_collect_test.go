@@ -179,3 +179,37 @@ JSONEOF
 		t.Fatalf("expected 100%%, got %f", result.Percent)
 	}
 }
+
+func TestPythonCollect_HandlerUnreadable(t *testing.T) {
+	// coverage.py reports lines for a handler path that does not exist on disk:
+	// totals are computed but readUncoveredLines fails, so Uncovered is nil.
+	tmpDir := t.TempDir()
+	orig, _ := os.Getwd()
+	t.Cleanup(func() { os.Chdir(orig) })
+	os.Chdir(tmpDir)
+
+	handlerFile := filepath.Join(tmpDir, "gone.py")
+	covData, _ := json.Marshal(map[string]interface{}{
+		"files": map[string]interface{}{
+			handlerFile: map[string]interface{}{
+				"executed_lines": []int{1},
+				"missing_lines":  []int{2},
+			},
+		},
+	})
+	binDir := filepath.Join(tmpDir, "bin")
+	os.MkdirAll(binDir, 0o755)
+	script := "#!/bin/bash\ncat > \"" + filepath.Join(tmpDir, ".huma", "cov.json") + "\" <<'JSONEOF'\n" +
+		string(covData) + "\nJSONEOF\n"
+	os.WriteFile(filepath.Join(binDir, "coverage"), []byte(script), 0o755)
+	t.Setenv("PATH", binDir+":"+os.Getenv("PATH"))
+
+	a := &PythonAdapter{cfg: &config.ServerConfig{}}
+	result, err := a.Collect(handlerFile, 1, 2)
+	if err != nil {
+		t.Fatalf("unexpected error: %v", err)
+	}
+	if result.Total != 2 || result.Covered != 1 || result.Uncovered != nil {
+		t.Fatalf("unexpected result: %+v", result)
+	}
+}

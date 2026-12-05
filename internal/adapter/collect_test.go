@@ -61,3 +61,22 @@ func TestCollect_ParseCoverageFileError(t *testing.T) {
 		t.Fatal("expected error when coverage.out is a directory")
 	}
 }
+
+func TestCollect_ParseCoverageFileMissing(t *testing.T) {
+	// A fake `go` that exits 0 without writing .huma/coverage.out makes
+	// ParseCoverageFile fail to open the output.
+	tmpDir := t.TempDir()
+	orig, _ := os.Getwd()
+	t.Cleanup(func() { os.Chdir(orig) })
+	os.Chdir(tmpDir)
+
+	binDir := filepath.Join(tmpDir, "bin")
+	os.MkdirAll(binDir, 0o755)
+	os.WriteFile(filepath.Join(binDir, "go"), []byte("#!/bin/bash\nexit 0\n"), 0o755)
+	t.Setenv("PATH", binDir+":"+os.Getenv("PATH"))
+
+	a := &GoAdapter{coverDir: filepath.Join(tmpDir, "coverdata")}
+	if _, err := a.Collect("handler.go", 1, 5); err == nil {
+		t.Fatal("expected parse coverage error")
+	}
+}

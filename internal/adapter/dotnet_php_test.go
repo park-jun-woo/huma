@@ -205,3 +205,27 @@ func TestPhpWaitReady(t *testing.T) {
 		t.Fatalf("ready 200: %v", err)
 	}
 }
+
+// A process that has already been reaped cannot be signaled; Stop treats that
+// as "nothing to stop" and returns nil.
+func TestDotnetStop_AlreadyExited(t *testing.T) {
+	a := &DotnetAdapter{cfg: &config.ServerConfig{Start: "true"}}
+	if err := a.Start(); err != nil {
+		t.Fatalf("start: %v", err)
+	}
+	a.proc.Wait()
+	if err := a.Stop(); err != nil {
+		t.Fatalf("unexpected error: %v", err)
+	}
+}
+
+func TestPhpStop_AlreadyExited(t *testing.T) {
+	a := &PhpAdapter{cfg: &config.ServerConfig{Start: "true"}}
+	if err := a.Start(); err != nil {
+		t.Fatalf("start: %v", err)
+	}
+	a.proc.Wait()
+	if err := a.Stop(); err != nil {
+		t.Fatalf("unexpected error: %v", err)
+	}
+}

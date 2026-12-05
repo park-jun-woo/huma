@@ -170,3 +170,108 @@ func TestMatchSourceFile_NoMatch(t *testing.T) {
 		t.Fatal("expected no match")
 	}
 }
+
+// fakeJavaEnv points HOME at an empty dir (so findJacocoCLI falls back) and puts
+// a fake `java` script first on PATH. It chdirs into a fresh work dir and returns
+// a jacoco dir that already holds a jacoco.exec file.
+func fakeJavaEnv(t *testing.T, script string) string {
+	t.Helper()
+	work := t.TempDir()
+	orig, _ := os.Getwd()
+	t.Cleanup(func() { os.Chdir(orig) })
+	os.Chdir(work)
+	t.Setenv("HOME", t.TempDir())
+
+	binDir := filepath.Join(work, "bin")
+	os.MkdirAll(binDir, 0o755)
+	os.WriteFile(filepath.Join(binDir, "java"), []byte("#!/bin/bash\n"+script), 0o755)
+	t.Setenv("PATH", binDir+":"+os.Getenv("PATH"))
+
+	jdir := filepath.Join(work, "jacoco")
+	os.MkdirAll(jdir, 0o755)
+	os.WriteFile(filepath.Join(jdir, "jacoco.exec"), []byte("exec"), 0o644)
+	return jdir
+}
+
+func TestJavaCollect_ReportCommandError(t *testing.T) {
+	a := &JavaAdapter{jacocoDir: fakeJavaEnv(t, "echo boom >&2\nexit 1\n")}
+	if _, err := a.Collect("Handler.java", 1, 5); err == nil {
+		t.Fatal("expected jacococli report error")
+	}
+}
+
+func TestJavaCollect_ParseError(t *testing.T) {
+	// The report command "succeeds" but writes no XML → parse error.
+	a := &JavaAdapter{jacocoDir: fakeJavaEnv(t, "exit 0\n")}
+	if _, err := a.Collect("Handler.java", 1, 5); err == nil {
+		t.Fatal("expected parse jacoco xml error")
+	}
+}
+
+func TestJavaCollect_Success(t *testing.T) {
+	// The fake jacococli writes a report to the path following --xml.
+	script := `while [ $# -gt 0 ]; do
+  if [ "$1" = "--xml" ]; then out="$2"; fi
+  shift
+done
+cat > "$out" <<'XML'
+<report name="t">
+  <package name="com/example">
+    <sourcefile name="Handler.java">
+      <line nr="2" mi="0" ci="3" mb="0" cb="0"/>
+      <line nr="3" mi="2" ci="0" mb="0" cb="0"/>
+    </sourcefile>
+  </package>
+</report>
+XML
+`
+	a := &JavaAdapter{jacocoDir: fakeJavaEnv(t, script)}
+	handler := filepath.Join("src", "main", "java", "com", "example", "Handler.java")
+	os.MkdirAll(filepath.Dir(handler), 0o755)
+	os.WriteFile(handler, []byte("class H {\n  void ok() {}\n  void miss() {}\n}\n"), 0o644)
+
+	cov, err := a.Collect(handler, 1, 4)
+	if err != nil {
+		t.Fatalf("unexpected error: %v", err)
+	}
+	if cov.Total != 2 || cov.Covered != 1 || cov.Percent != 50 {
+		t.Fatalf("unexpected coverage: %+v", cov)
+	}
+	if len(cov.Uncovered) != 1 || cov.Uncovered[0].Line != 3 {
+		t.Fatalf("expected line 3 uncovered, got %+v", cov.Uncovered)
+	}
+
+	// Same report but the handler source is unreadable → Uncovered is nil.
+	cov, err = a.Collect(filepath.Join("missing", "com", "example", "Handler.java"), 1, 4)
+	if err != nil {
+		t.Fatalf("unexpected error: %v", err)
+	}
+	if cov.Total != 2 || cov.Uncovered != nil {
+		t.Fatalf("expected totals with nil Uncovered, got %+v", cov)
+	}
+}
+
+func TestJavaCollect_AbsDirError(t *testing.T) {
+	tmpDir := t.TempDir()
+	orig, _ := os.Getwd()
+	t.Cleanup(func() { os.Chdir(orig) })
+	os.Chdir(tmpDir)
+	os.RemoveAll(tmpDir)
+
+	a := &JavaAdapter{jacocoDir: "relative/jacoco"}
+	if _, err := a.Collect("Handler.java", 1, 5); err == nil {
+		t.Fatal("expected abs jacoco dir error")
+	}
+}
+
+func TestFindJacocoCLI_MavenRepo(t *testing.T) {
+	home := t.TempDir()
+	t.Setenv("HOME", home)
+	dir := filepath.Join(home, ".m2", "repository", "org", "jacoco", "org.jacoco.cli", "0.8.11")
+	os.MkdirAll(dir, 0o755)
+	jar := filepath.Join(dir, "org.jacoco.cli-0.8.11-nodeps.jar")
+	os.WriteFile(jar, []byte("x"), 0o644)
+	if got := findJacocoCLI(); got != jar {
+		t.Fatalf("expected %s, got %s", jar, got)
+	}
+}
