@@ -1,6 +1,8 @@
 package humaquest
 
 import (
+	"net/http"
+	"net/http/httptest"
 	"os"
 	"path/filepath"
 	"reflect"
@@ -167,5 +169,40 @@ func TestLiveProbe_Measure_StartFailsPropagates(t *testing.T) {
 	_, _, err := p.Measure(ep)
 	if err == nil {
 		t.Fatal("want error when the server cannot start")
+	}
+}
+
+// With a fake adapter (no real server lifecycle) and a .hurl that targets an
+// in-process HTTP server, RunWithCoverage succeeds: the hurl run passes and the
+// handler bounds are unreadable (no Source), so Measure returns the runner result
+// with no coverage and no error.
+func TestLiveProbe_Measure_SuccessWithFakeAdapter(t *testing.T) {
+	srv := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		w.WriteHeader(http.StatusOK)
+	}))
+	defer srv.Close()
+
+	dir := t.TempDir()
+	chdir(t, dir)
+	ep := measureEP()
+	hurlPath := runner.HurlFileName(&ep, "hurl")
+	if err := os.MkdirAll(filepath.Dir(hurlPath), 0o755); err != nil {
+		t.Fatal(err)
+	}
+	if err := os.WriteFile(hurlPath, []byte("GET {{base_url}}/api/v1/users\nHTTP 200\n"), 0o644); err != nil {
+		t.Fatal(err)
+	}
+	cfg := &config.Config{HurlDir: "hurl", HurlVariables: map[string]string{"base_url": srv.URL}}
+	p := &liveProbe{adapter: &fakeAdapter{}, cfg: cfg}
+
+	cov, res, err := p.Measure(ep)
+	if err != nil {
+		t.Fatalf("Measure: %v", err)
+	}
+	if res == nil || !res.Pass {
+		t.Fatalf("want a passing runner result, got %+v", res)
+	}
+	if cov != nil {
+		t.Errorf("no handler source → want nil coverage, got %+v", cov)
 	}
 }

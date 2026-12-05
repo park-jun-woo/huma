@@ -807,3 +807,41 @@ func TestNewLoopCmd_RunE_RunsCoverOnEmptySession(t *testing.T) {
 		t.Fatalf("RunE over empty session: %v", err)
 	}
 }
+
+func TestRunCover_MaxItemsStopsEarly(t *testing.T) {
+	dir := t.TempDir()
+	sessPath := seedCoverSession(t, dir, coverEP("a"), coverEP("b"))
+	outPath := filepath.Join(dir, "results.jsonl")
+
+	probe := &fakeProbe{cov: covWith(10, 90, 1)}
+	def := &fakeDef{verdict: quest.Verdict{Outcome: quest.OutPass}}
+
+	var buf bytes.Buffer
+	if err := runCover(def, probe, nil, 1, sessPath, outPath, &buf); err != nil {
+		t.Fatalf("runCover: %v", err)
+	}
+	if probe.measureCalls != 1 {
+		t.Errorf("Measure calls = %d, want 1 (stop after --max-items 1)", probe.measureCalls)
+	}
+	s, err := quest.Load(sessPath)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if s.Items[1].State != quest.TODO {
+		t.Errorf("second item state = %s, want TODO", s.Items[1].State)
+	}
+}
+
+// A non-nil backend routes coverItem to generateItem (the --generate path).
+func TestCoverItem_WithBackend_DelegatesToGenerate(t *testing.T) {
+	ep := scanner.Endpoint{ID: "u", Method: "GET", Path: "/api/v1/users"}
+	s, it, _ := genItemSetup(t, ep)
+	probe := &fakeProbe{}
+	_, err := coverItem(&fakeDef{}, probe, s, it, stubBackend("", errSentinel, nil))
+	if err != errSentinel {
+		t.Fatalf("err = %v, want sentinel from the generate backend", err)
+	}
+	if probe.measureCalls != 0 || probe.resetCalls != 0 {
+		t.Errorf("manual measure path must not run: reset=%d measure=%d", probe.resetCalls, probe.measureCalls)
+	}
+}

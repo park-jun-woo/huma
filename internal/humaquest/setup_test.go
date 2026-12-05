@@ -3,6 +3,10 @@ package humaquest
 import (
 	"bytes"
 	"errors"
+	"net/http"
+	"net/http/httptest"
+	"os"
+	"path/filepath"
 	"strings"
 	"testing"
 
@@ -166,5 +170,33 @@ func TestSetupVars_CapturePath(t *testing.T) {
 	out := buf.String()
 	if !strings.Contains(out, "capture(testing.setup)") {
 		t.Fatalf("expected capture path selected, got %q", out)
+	}
+}
+
+func TestCaptureSetup_Success(t *testing.T) {
+	srv := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		w.Header().Set("Content-Type", "application/json")
+		w.Write([]byte(`{"token":"abc123"}`))
+	}))
+	defer srv.Close()
+
+	setup := filepath.Join(t.TempDir(), "setup.hurl")
+	content := "POST {{base_url}}/login\nHTTP 200\n[Captures]\ntoken: jsonpath \"$.token\"\n"
+	if err := os.WriteFile(setup, []byte(content), 0o644); err != nil {
+		t.Fatal(err)
+	}
+	f := &fakeAdapter{}
+	cfg := &config.Config{HurlVariables: map[string]string{"base_url": srv.URL}}
+	cfg.Setup.Hurl = setup
+
+	got, err := captureSetup(f, cfg)
+	if err != nil {
+		t.Fatalf("captureSetup: %v", err)
+	}
+	if got["token"] != "abc123" {
+		t.Fatalf("captures = %v, want token=abc123", got)
+	}
+	if !f.built || !f.started || !f.waited || !f.stopped {
+		t.Fatalf("lifecycle not fully driven: %+v", f)
 	}
 }

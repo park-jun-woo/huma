@@ -3,6 +3,7 @@ package humaquest
 import (
 	"os"
 	"path/filepath"
+	"strings"
 	"testing"
 
 	"github.com/park-jun-woo/huma/internal/scanner"
@@ -119,5 +120,18 @@ paths:
 	}
 	if len(items) != 1 {
 		t.Fatalf("want 1 item, got %d", len(items))
+	}
+}
+
+// A YAML endpoint list whose `responses` is a byte sequence decodes into the raw
+// json.RawMessage field as the bytes "{n" — not valid JSON — so it cannot be
+// re-marshaled into the item payload and Seed propagates the SetPayload error.
+func TestSeed_PayloadMarshalError(t *testing.T) {
+	path := writeTempFile(t, "endpoints.yaml",
+		"endpoints:\n  - method: GET\n    path: /api/v1/x\n    responses: [123, 110]\n")
+	if _, err := (humaDef{}).Seed([]string{path}); err == nil {
+		t.Fatal("want SetPayload error for invalid responses JSON")
+	} else if !strings.Contains(err.Error(), "invalid character") {
+		t.Fatalf("want a JSON marshal error, got %v", err)
 	}
 }

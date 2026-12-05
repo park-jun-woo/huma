@@ -773,3 +773,97 @@ func TestGenerateItem_MeasureError_RestoresPrior(t *testing.T) {
 		t.Errorf("prior hurl not restored on Measure error, got %q", b)
 	}
 }
+
+func TestGenerateItem_StashError(t *testing.T) {
+	ep := scanner.Endpoint{ID: "u", Method: "GET", Path: "/api/v1/users"}
+	s, it, hurlPath := genItemSetup(t, ep)
+	// The conventional hurl path is a directory → ReadFile fails (not NotExist).
+	if err := os.MkdirAll(hurlPath, 0o755); err != nil {
+		t.Fatal(err)
+	}
+	backend := stubBackend(validHurl, nil, nil)
+	if _, err := generateItem(&renderDef{}, &fakeProbe{}, s, it, ep, payloadState{}, backend); err == nil {
+		t.Fatal("want stash error when the hurl path is a directory")
+	}
+}
+
+func TestGenerateItem_WriteError(t *testing.T) {
+	ep := scanner.Endpoint{ID: "u", Method: "GET", Path: "/api/v1/users"}
+	s, it, hurlPath := genItemSetup(t, ep)
+	// A read-only prior file can be stashed (read) but not overwritten.
+	if err := os.MkdirAll(filepath.Dir(hurlPath), 0o755); err != nil {
+		t.Fatal(err)
+	}
+	if err := os.WriteFile(hurlPath, []byte("PRIOR\n"), 0o444); err != nil {
+		t.Fatal(err)
+	}
+	if f, err := os.OpenFile(hurlPath, os.O_WRONLY, 0); err == nil {
+		f.Close()
+		t.Skip("running with privileges that ignore file permissions")
+	}
+	backend := stubBackend(validHurl, nil, nil)
+	probe := &fakeProbe{}
+	if _, err := generateItem(&renderDef{}, probe, s, it, ep, payloadState{}, backend); err == nil {
+		t.Fatal("want write error for a read-only hurl file")
+	}
+	if probe.measureCalls != 0 {
+		t.Error("Measure must not run after a write error")
+	}
+}
+
+func TestGenerateItem_PersistError_RestoresPrior(t *testing.T) {
+	ep := scanner.Endpoint{ID: "u", Method: "GET", Path: "/api/v1/users"}
+	s, it, hurlPath := genItemSetup(t, ep)
+	if err := os.MkdirAll(filepath.Dir(hurlPath), 0o755); err != nil {
+		t.Fatal(err)
+	}
+	if err := os.WriteFile(hurlPath, []byte("PRIOR\n"), 0o644); err != nil {
+		t.Fatal(err)
+	}
+	// A runtime failure returns the measured coverage untouched; its NaN percent
+	// cannot be JSON-encoded, so persistCoverState fails.
+	probe := &fakeProbe{cov: covWith(10, math.NaN(), 1), res: &runner.Result{Pass: false, Feedback: "boom"}}
+	backend := stubBackend(validHurl, nil, nil)
+	if _, err := generateItem(&renderDef{}, probe, s, it, ep, payloadState{}, backend); err == nil {
+		t.Fatal("want persist error for a NaN coverage percent")
+	}
+	b, _ := os.ReadFile(hurlPath)
+	if string(b) != "PRIOR\n" {
+		t.Errorf("prior hurl not restored on persist error, got %q", b)
+	}
+}
+
+// restoreProbe makes the hurl directory read-only while measuring, so the
+// post-measure restore of a non-PASS attempt cannot remove the generated file.
+type restoreProbe struct {
+	fakeProbe
+	lockDir string
+}
+
+func (p *restoreProbe) Measure(ep scanner.Endpoint) (*adapter.CoverageResult, *runner.Result, error) {
+	os.Chmod(p.lockDir, 0o555)
+	return p.fakeProbe.Measure(ep)
+}
+
+func TestGenerateItem_NonPassRestoreError(t *testing.T) {
+	ep := scanner.Endpoint{ID: "u", Method: "GET", Path: "/api/v1/users"}
+	s, it, hurlPath := genItemSetup(t, ep)
+	dir := filepath.Dir(hurlPath)
+	if err := os.MkdirAll(dir, 0o755); err != nil {
+		t.Fatal(err)
+	}
+	t.Cleanup(func() { os.Chmod(dir, 0o755) })
+
+	probe := &restoreProbe{
+		fakeProbe: fakeProbe{cov: covWith(1, 10, 1), res: &runner.Result{Pass: false, Feedback: "boom"}},
+		lockDir:   dir,
+	}
+	backend := stubBackend(validHurl, nil, nil)
+	_, err := generateItem(&renderDef{}, probe, s, it, ep, payloadState{}, backend)
+	if err == nil {
+		if os.Getuid() == 0 {
+			t.Skip("running as root: directory permissions are not enforced")
+		}
+		t.Fatal("want restore error when the generated file cannot be removed")
+	}
+}
