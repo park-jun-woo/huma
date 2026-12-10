@@ -22,6 +22,7 @@ func ParseHurlStatuses(hurlPath string) ([]int, error) {
 
 	var statuses []int
 	sc := bufio.NewScanner(f)
+	sc.Buffer(make([]byte, 0, 64*1024), 1024*1024)
 	for sc.Scan() {
 		line := sc.Text()
 		m := httpStatusRe.FindStringSubmatch(line)

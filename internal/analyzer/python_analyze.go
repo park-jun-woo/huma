@@ -28,18 +28,12 @@ func (p *PythonAnalyzer) Analyze(file string, handlerName string, startLine, end
 	}
 
 	var branches []ResponseBranch
-	seen := map[int]bool{}
 	for i := start - 1; i < end; i++ {
 		code := matchPythonLine(allLines[i])
 		if code == 0 {
 			continue
 		}
 		lineNum := i + 1
-		key := lineNum*1000 + code
-		if seen[key] {
-			continue
-		}
-		seen[key] = true
 		branches = append(branches, ResponseBranch{
 			Status: code,
 			File:   file,

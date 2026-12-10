@@ -92,11 +92,26 @@ HTTP 204
 	}
 }
 
-func TestParseHurlStatuses_LineTooLong(t *testing.T) {
-	// A line longer than bufio.Scanner's default 64 KiB token limit → read error.
+func TestParseHurlStatuses_LongLine(t *testing.T) {
+	// A line past bufio.Scanner's default 64 KiB but within the 1 MiB limit
+	// ParseHurlEntries also uses is read, so both parsers see the same file.
 	dir := t.TempDir()
 	f := filepath.Join(dir, "long.hurl")
 	os.WriteFile(f, []byte("GET http://x/"+strings.Repeat("a", 128*1024)+"\nHTTP 200\n"), 0o644)
+	statuses, err := ParseHurlStatuses(f)
+	if err != nil {
+		t.Fatalf("unexpected error: %v", err)
+	}
+	if len(statuses) != 1 || statuses[0] != 200 {
+		t.Fatalf("expected [200], got %v", statuses)
+	}
+}
+
+func TestParseHurlStatuses_LineTooLong(t *testing.T) {
+	// A line longer than the 1 MiB scanner limit → read error, as in ParseHurlEntries.
+	dir := t.TempDir()
+	f := filepath.Join(dir, "long.hurl")
+	os.WriteFile(f, []byte("GET http://x/"+strings.Repeat("a", 2*1024*1024)+"\nHTTP 200\n"), 0o644)
 	if _, err := ParseHurlStatuses(f); err == nil {
 		t.Fatal("expected read error for an over-long line")
 	}

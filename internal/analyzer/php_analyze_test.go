@@ -519,8 +519,9 @@ class DataController extends Controller
 	}
 }
 
-// Two lines whose (line*1000 + code) keys collide exercise the per-line dedup
-// guard: line 1 with code 1404 and line 2 with code 404 share key 2404.
+// A status of 1000 or more must not hide another line's branch: the old
+// dedup key line*1000 + code gave 1404 on line 1 and 404 on line 2 the same
+// key 2404 and dropped the second. Each matched line is its own branch.
 func TestPhpAnalyzer_DedupKeyCollision(t *testing.T) {
 	src := "abort(1404);\nabort(404);\n"
 	dir := t.TempDir()
@@ -532,7 +533,8 @@ func TestPhpAnalyzer_DedupKeyCollision(t *testing.T) {
 	if err != nil {
 		t.Fatalf("unexpected error: %v", err)
 	}
-	if len(branches) == 0 || branches[0].Status != 1404 || branches[0].Line != 1 {
-		t.Fatalf("expected first branch 1404@L1, got %+v", branches)
+	if len(branches) != 2 || branches[0].Status != 1404 || branches[0].Line != 1 ||
+		branches[1].Status != 404 || branches[1].Line != 2 {
+		t.Fatalf("expected 1404@L1 and 404@L2, got %+v", branches)
 	}
 }
