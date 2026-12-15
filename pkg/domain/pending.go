@@ -1,0 +1,14 @@
+//ff:type feature=gate type=model
+//ff:what One TANGO judgment in progress.
+package domain
+
+import (
+	"github.com/park-jun-woo/huma/internal/humaquest"
+	"github.com/park-jun-woo/reins/pkg/quest"
+)
+
+type pending struct {
+	observation *humaquest.Observation
+	approved    bool
+	verdict     *quest.Verdict
+}

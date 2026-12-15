@@ -4,7 +4,6 @@
 package humaquest
 
 import (
-	"github.com/park-jun-woo/huma/internal/config"
 	"github.com/park-jun-woo/reins/pkg/gate"
 	"github.com/park-jun-woo/reins/pkg/quest"
 )
@@ -32,23 +31,9 @@ import (
 // coverage string only — no server lifecycle, no Payload writes (Phase 006 owns
 // those). Given the coverage string it is deterministic and network-free.
 func (humaDef) Evaluate(ctx gate.Context) quest.Verdict {
-	sub, ok := ctx.Submission.(*hurlInfo)
-	if !ok || sub == nil {
+	o, err := Observe(ctx)
+	if err != nil {
 		return unverifiedVerdict("submission", "a decoded *hurlInfo submission", "missing or wrongly-typed submission", "internal: no hurl submission to evaluate")
 	}
-	ep := &sub.Endpoint
-
-	cfg, err := config.Load()
-	if err != nil {
-		// No manifest → static-mode defaults, mirroring Prepare/Render.
-		cfg = &config.Config{HurlDir: "hurl"}
-	}
-
-	branches, prov := responseBranches(ep, cfg.Scan.Lang)
-	cov, covPresent := decodeCoverage(ctx.Grounds["coverage"])
-	aGrade := staticAGrade(sub.Entries, branches)
-	prev := priorCoverage(ctx.Item)
-
-	cri := computeCRI(ep, branches, cov, covPresent)
-	return verdictFromCRI(ctx, cfg, cri, ep, sub, branches, cov, prov.String(), aGrade, prev)
+	return verdictFromCRI(ctx, o.cfg, o.cri, &o.sub.Endpoint, o.sub, o.branches, o.cov, o.source, o.depth, o.previous)
 }

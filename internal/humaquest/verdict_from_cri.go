@@ -4,8 +4,6 @@
 package humaquest
 
 import (
-	"fmt"
-
 	"github.com/park-jun-woo/huma/internal/adapter"
 	"github.com/park-jun-woo/huma/internal/analyzer"
 	"github.com/park-jun-woo/huma/internal/config"
@@ -47,12 +45,7 @@ func verdictFromCRI(ctx gate.Context, cfg *config.Config, cri int, ep *scanner.E
 	}
 	switch cri {
 	case 0:
-		return unverifiedVerdict(
-			ep.Method+" "+ep.Path,
-			"an independent oracle (source link or instrumented server) and >=1 client branch",
-			fmt.Sprintf("source=%q, runtime-instrumented=%t, client branches=%d", ep.Source, cov != nil && cov.Total > 0, len(branches)),
-			"UNVERIFIED: no independent oracle. fix: huma scan --link-source <root> OR set testing.server (+ instrumented build).",
-		)
+		return noOracleVerdict(ep, cov, len(branches))
 	case 3:
 		return gateVerdict(cfg, 3, ep, branches, aGrade, prov)
 	case 2:

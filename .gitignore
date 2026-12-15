@@ -30,3 +30,5 @@ files/
 
 # Environment
 .env
+
+/artifacts/

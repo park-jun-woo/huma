@@ -57,7 +57,10 @@ func coverItem(def gate.Definition, probe coverageProbe, s *quest.Session, it *q
 		ctx.Grounds = map[string]string{"coverage": ground}
 	}
 
-	verdict := evaluate(def, ctx)
+	verdict, err := judgeCover(def, ctx)
+	if err != nil {
+		return quest.Verdict{}, err
+	}
 
 	// Persist IMPROVE monotonicity AFTER Evaluate, BEFORE the caller's Apply/Save.
 	if err := persistCoverState(it, ep, cov, ps); err != nil {

@@ -323,18 +323,22 @@ yongol ──► refactored code  (SSOT-based rebuild)
 
 `manifest.yaml` is shared across huma and yongol — zero transition cost.
 
-## Install
+## Build the Yongol CLI
+
+Use Go 1.27.4 or later, a local `yongl` with OpenCLI inheritance, and sibling checkouts of `../reins` and `../../toulminhq/toulmin`. The checkout must support relative symbolic links. Run these commands from the huma repository.
 
 ```bash
-go install github.com/park-jun-woo/huma@latest
+yongl check yongol
+make build
+./huma --help
+make test
 ```
 
-Or clone and build:
+`make build` and `make install` regenerate `artifacts/`. The old Cobra entry point remains available with `go run .` for comparison.
 
-```bash
-git clone https://github.com/park-jun-woo/huma.git
-cd huma && make install
-```
+The [manifest](yongol/manifest.yaml) loads a [local template](yongol/reins/yongol/cli) with relative links to the reins module, feature catalog, abstract case and six common workflows. The [OpenCLI document](yongol/reins/yongol/cli/api/opencli.yaml) belongs to huma because `loop --measure-only` needs a dedicated option. Keep shared command flags in sync when updating reins.
+
+Both `submit` and [the live loop](yongol/cli/services/quest/Loop.md) evaluate [the same submission case](yongol/cli/services/quest/Gate.md). The live iterator keeps the instrumented server lifecycle, Hurl restoration and coverage persistence in huma. If evaluation fails, it returns before applying the verdict. The session, export and Hurl files belong to the target project.
 
 ## License
 

@@ -1,0 +1,37 @@
+opencliVersion: 1.0.0-alpha.16
+info: {title: Reins, version: "v0.3.1", binary: reins}
+global:
+  flags:
+    - {name: session, type: string, default: session.json, summary: Quest session file}
+    - {name: out, type: string, default: "${binary}-results.jsonl", summary: Export destination}
+commands:
+  reins scan:
+    kind: action
+    summary: Seed new quest items without duplicating existing keys
+    args:
+      - {name: inputs, type: string, variadic: true}
+  reins next:
+    kind: action
+    summary: Print the next pending prompt
+  reins submit:
+    kind: action
+    summary: Evaluate one submission and record the verdict
+    flags:
+      - {name: key, type: string, required: true, summary: Item key}
+      - {name: in, type: string, default: "-", summary: Submission file or - for stdin}
+  reins status:
+    kind: action
+    summary: Show the session progress
+  reins export:
+    kind: action
+    summary: Export terminal items to JSONL
+  reins rules:
+    kind: action
+    summary: List the domain gate rules
+  reins loop:
+    kind: action
+    summary: Measure live coverage and judge endpoint tests
+    flags:
+      - {name: measure-only, type: boolean, default: false, summary: Measure existing Hurl files without an LLM}
+      - {name: model, type: string, default: "ollama:gemma4:e4b", summary: LLM backend and model}
+      - {name: max-items, type: integer, default: 0, summary: Maximum items to finish (0 for all)}

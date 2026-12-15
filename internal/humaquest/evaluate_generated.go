@@ -29,5 +29,5 @@ func evaluateGenerated(def gate.Definition, s *quest.Session, it *quest.Item, co
 		}
 		ctx.Grounds = map[string]string{"coverage": ground}
 	}
-	return evaluate(def, ctx), nil
+	return judgeCover(def, ctx)
 }

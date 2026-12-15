@@ -5,6 +5,7 @@ go 1.27.4
 require (
 	github.com/park-jun-woo/reins v0.0.0
 	github.com/spf13/cobra v1.10.2
+	github.com/toulminhq/toulmin/go v0.10.1-0.20261214151855-84f7dc320058
 	gopkg.in/yaml.v3 v3.0.1
 )
 
@@ -17,9 +18,7 @@ require (
 )
 
 // Local development wiring: resolve the reins framework and its toulmin
-// engine module (toulmin/go) from their sibling checkouts instead of published
-// modules. The legacy root module github.com/park-jun-woo/toulmin (still used by
-// reins pkg/tangeul) has no sibling go.mod anymore, so it is fetched by version.
+// engine module (toulmin/go) from their sibling checkouts instead of published modules.
 replace github.com/park-jun-woo/reins => ../reins
 
-replace github.com/park-jun-woo/toulmin/go => ../toulmin/go
+replace github.com/toulminhq/toulmin/go => ../../toulminhq/toulmin/go

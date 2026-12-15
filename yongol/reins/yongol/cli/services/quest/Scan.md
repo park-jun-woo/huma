@@ -1,0 +1,1 @@
+../../../../../../../reins/yongol/cli/services/quest/Scan.md

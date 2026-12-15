@@ -1,14 +1,14 @@
-VERSION := v0.3.1
-
 .PHONY: install build test vet
 install:
-	go install -ldflags "-X main.Version=$(VERSION)" .
+	yongl gen yongol artifacts
+	cd artifacts/backend && GOWORK=off go install ./cmd/huma
 
 build:
-	go build -ldflags "-X main.Version=$(VERSION)" -o huma .
+	yongl gen yongol artifacts
+	cd artifacts/backend && GOWORK=off go build -o ../../huma ./cmd/huma
 
 vet:
-	go vet ./internal/...
+	go vet ./...
 
 test:
-	go test ./internal/...
+	go test ./...

@@ -4,15 +4,11 @@
 package humaquest
 
 import (
-	"fmt"
-
 	"github.com/park-jun-woo/huma/internal/analyzer"
 	"github.com/park-jun-woo/huma/internal/scanner"
 	"github.com/park-jun-woo/reins/pkg/gate"
 	"github.com/park-jun-woo/reins/pkg/quest"
 )
-
-
 
 // improveVerdict builds the verdict when coverage was measured but is below the
 // gate (some client branch uncovered). The default is quest.OutFail → a retry
@@ -24,19 +20,8 @@ import (
 // stalled-vs-improving note. Ports bak coveredVerdict/staticVerdict IMPROVE +
 // stalledVerdict.
 func improveVerdict(ctx gate.Context, ep *scanner.Endpoint, branches, uncovered []analyzer.ResponseBranch, pct, prev float64) quest.Verdict {
-	key := ep.Method + " " + ep.Path
 	if boundaryNoReason(ctx, ep, uncovered) {
 		return boundaryReviewVerdict(ep, uncovered, pct)
 	}
-	return quest.Verdict{
-		Outcome:   quest.OutFail,
-		RootCause: "C-03",
-		Facts: []quest.Fact{{
-			Rule:     "C-03",
-			Where:    key,
-			Expected: fmt.Sprintf("all %d client branch(es) covered", len(branches)),
-			Actual:   fmt.Sprintf("coverage %.0f%% (prev %.0f%%), uncovered: %s", pct, prev, formatBranches(uncovered)),
-		}},
-		Feedback: improveFeedback(uncovered, pct, prev),
-	}
+	return coverageFailure(ep, branches, uncovered, pct, prev)
 }
