@@ -14,7 +14,7 @@ import (
 )
 
 // scanEndpoints ports bak/cmd/scan.go's orchestration. reins scan passes only
-// positional args, so the OpenAPI source and the optional --link-source root are
+// positional args, so the OpenAPI source and the optional source root are
 // positionally encoded:
 //
 //	huma scan [openapi] [link-source-root]

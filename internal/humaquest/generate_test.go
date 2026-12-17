@@ -53,7 +53,6 @@ func (d *renderDef) Render(s *quest.Session, it *quest.Item) (string, error) {
 
 var (
 	_ gate.Definition = (*renderDef)(nil)
-	_ gate.Evaluator  = (*renderDef)(nil)
 )
 
 // itemWithReason builds an Item whose last Attempt carries the given reason and

@@ -11,6 +11,6 @@ import (
 // its only candidate file's extension does not belong to the backend language.
 func extMismatchMessage(handler, file, root, lang string) string {
 	return fmt.Sprintf(
-		"Skipped link: %s → only %s candidate under %s (%s; left UNVERIFIED)\n  fix: point --link-source at the backend source root or correct the handler name",
+		"Skipped link: %s → only %s candidate under %s (%s; left UNVERIFIED)\n  fix: pass the backend directory as the second scan argument or correct the handler name",
 		handler, filepath.Ext(file), root, langLabel(lang))
 }

@@ -15,6 +15,6 @@ func ambiguousMessage(handler string, matches []handlerMatch, root, lang string)
 		names = append(names, m.File)
 	}
 	return fmt.Sprintf(
-		"Skipped link: %s → %d candidates under %s (%s; left UNVERIFIED)\n  candidates: %s\n  fix: narrow --link-source to the backend source root or correct the handler name",
+		"Skipped link: %s → %d candidates under %s (%s; left UNVERIFIED)\n  candidates: %s\n  fix: narrow the scan root or correct the handler name",
 		handler, len(matches), root, langLabel(lang), strings.Join(names, ", "))
 }

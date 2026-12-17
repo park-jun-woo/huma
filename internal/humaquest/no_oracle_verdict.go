@@ -15,6 +15,6 @@ func noOracleVerdict(ep *scanner.Endpoint, cov *adapter.CoverageResult, count in
 		ep.Method+" "+ep.Path,
 		"an independent oracle (source link or instrumented server) and >=1 client branch",
 		fmt.Sprintf("source=%q, runtime-instrumented=%t, client branches=%d", ep.Source, cov != nil && cov.Total > 0, count),
-		"UNVERIFIED: no independent oracle. fix: huma scan --link-source <root> OR set testing.server (+ instrumented build).",
+		"UNVERIFIED: no independent oracle. fix: huma scan <openapi> <root> OR set testing.server (+ instrumented build).",
 	)
 }

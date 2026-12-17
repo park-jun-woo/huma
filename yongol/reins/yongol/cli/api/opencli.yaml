@@ -18,7 +18,7 @@ commands:
     summary: Evaluate one submission and record the verdict
     flags:
       - {name: key, type: string, required: true, summary: Item key}
-      - {name: in, type: string, default: "-", summary: Submission file or - for stdin}
+      - {name: in, type: string, summary: Hurl file path (default uses the endpoint path) or - for a path on stdin}
   reins status:
     kind: action
     summary: Show the session progress

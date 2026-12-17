@@ -27,7 +27,7 @@ func UnverifiedPrompt(ep *scanner.Endpoint, cfg *config.Config) string {
 	}
 	b.WriteString("# No independent oracle exists — measurement failed, so this is NOT a pass.\n")
 	b.WriteString("\n## Fix (pick one)\n\n")
-	b.WriteString("1. Link source: `huma scan --from <openapi> --link-source <root>`\n")
+	b.WriteString("1. Link source: `huma scan <openapi> <root>`\n")
 	b.WriteString("2. Instrument the server: set testing.server + a coverage-enabled build\n")
 	return b.String()
 }

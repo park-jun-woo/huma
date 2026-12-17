@@ -32,7 +32,7 @@ MIT License
 
 MIT License (same author as huma)
   - github.com/park-jun-woo/reins                          quest framework
-  - github.com/park-jun-woo/toulmin                        rule engine (via reins)
+  - github.com/toulminhq/toulmin                        rule engine (via reins)
 
 Full license texts for these modules are available within their respective
 source repositories and in the local Go module cache.

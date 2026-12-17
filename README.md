@@ -334,7 +334,7 @@ make build
 make test
 ```
 
-`make build` and `make install` regenerate `artifacts/`. The old Cobra entry point remains available with `go run .` for comparison.
+`make build` and `make install` regenerate `artifacts/`.
 
 The [manifest](yongol/manifest.yaml) loads a [local template](yongol/reins/yongol/cli) with relative links to the reins module, feature catalog, abstract case and six common workflows. The [OpenCLI document](yongol/reins/yongol/cli/api/opencli.yaml) belongs to huma because `loop --measure-only` needs a dedicated option. Keep shared command flags in sync when updating reins.
 

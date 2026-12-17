@@ -24,10 +24,10 @@ metadata:
 ## Install
 
 ```bash
-go install github.com/park-jun-woo/huma@latest
+make install
 ```
 
-Requires **Go 1.22+**. No cgo dependency — pure Go. Built on the [reins](https://github.com/park-jun-woo/reins) quest framework — only the deterministic gate locks `PASS`.
+Requires **Go 1.27.4+, yongl and a sibling reins checkout**. No cgo dependency — pure Go. Built on the [reins](https://github.com/park-jun-woo/reins) quest framework — only the deterministic gate locks `PASS`.
 
 ## Commands
 

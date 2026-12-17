@@ -1,5 +1,5 @@
 //ff:func feature=gate type=helper control=sequence
-//ff:what Share the live server lifecycle between legacy and generated entry points.
+//ff:what Manage the server lifecycle for the generated loop.
 package humaquest
 
 import (

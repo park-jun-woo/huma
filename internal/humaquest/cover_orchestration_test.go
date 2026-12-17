@@ -54,10 +54,7 @@ func (p *fakeProbe) Down() error { p.downCalls++; return p.downErr }
 
 var _ coverageProbe = (*fakeProbe)(nil)
 
-// fakeDef is a fake gate.Definition that ALSO implements gate.Evaluator, so it
-// drives both the Prepare short-circuit branch and the Evaluate dispatch with
-// canned values. It records the Context handed to Evaluate so tests can assert
-// the injected Grounds["coverage"].
+// fakeDef supplies a deterministic judgment for live orchestration tests.
 type fakeDef struct {
 	short     *quest.Verdict
 	prepErr   error
@@ -78,31 +75,13 @@ func (d *fakeDef) Prepare(s *quest.Session, it *quest.Item, raw []byte, auto boo
 	}
 	return gate.Context{Item: it}, nil, nil
 }
-func (d *fakeDef) Evaluate(ctx gate.Context) quest.Verdict {
+func (d *fakeDef) judge(ctx gate.Context) (quest.Verdict, error) {
 	d.evalCalls++
 	d.lastCtx = ctx
-	return d.verdict
+	return d.verdict, nil
 }
 
-var (
-	_ gate.Definition = (*fakeDef)(nil)
-	_ gate.Evaluator  = (*fakeDef)(nil)
-)
-
-// nonEvalDef implements only gate.Definition (NOT gate.Evaluator), to drive the
-// evaluate() fallback branch (gate.Evaluate over the Rules() catalog).
-type nonEvalDef struct {
-	rules []gate.Rule
-}
-
-func (d nonEvalDef) Seed(args []string) ([]*quest.Item, error)               { return nil, nil }
-func (d nonEvalDef) Render(s *quest.Session, it *quest.Item) (string, error) { return "", nil }
-func (d nonEvalDef) Rules() []gate.Rule                                      { return d.rules }
-func (d nonEvalDef) Prepare(s *quest.Session, it *quest.Item, raw []byte, auto bool) (gate.Context, *quest.Verdict, error) {
-	return gate.Context{}, nil, nil
-}
-
-var _ gate.Definition = nonEvalDef{}
+var _ gate.Definition = (*fakeDef)(nil)
 
 // seedCoverSession writes a session file with one TODO item per endpoint, each
 // carrying a payloadState. Returns the session path.
@@ -601,47 +580,15 @@ func TestCommitVerdict_SaveError(t *testing.T) {
 }
 
 // ---------------------------------------------------------------------------
-// evaluate (dispatch)
-// ---------------------------------------------------------------------------
-
-func TestEvaluate_DispatchesToEvaluator(t *testing.T) {
-	def := &fakeDef{verdict: quest.Verdict{Outcome: quest.OutReview, RootCause: "X"}}
-	v := evaluate(def, gate.Context{})
-	if v.Outcome != quest.OutReview || v.RootCause != "X" {
-		t.Errorf("verdict = %+v, want the Evaluator's", v)
-	}
-	if def.evalCalls != 1 {
-		t.Errorf("Evaluate calls = %d, want 1", def.evalCalls)
+// Missing judgment wiring must never produce PASS.
+func TestMissingLiveJudgment(t *testing.T) {
+	for _, def := range []gate.Definition{Def(), LiveDefinition{Definition: Def()}} {
+		if _, err := judgeCover(def, gate.Context{}); err == nil {
+			t.Fatal("missing judgment accepted")
+		}
 	}
 }
 
-func TestEvaluate_FallsBackToRules(t *testing.T) {
-	// A def WITHOUT gate.Evaluator → flat gate.Evaluate over Rules().
-	fired := false
-	def := nonEvalDef{rules: []gate.Rule{{
-		Meta: gate.RuleMeta{ID: "F-1", Level: gate.LevelFail},
-		Check: func(ctx gate.Context) (bool, quest.Fact) {
-			fired = true
-			return true, quest.Fact{Rule: "F-1", Where: "x"}
-		},
-	}}}
-	v := evaluate(def, gate.Context{})
-	if !fired {
-		t.Error("rule Check never ran → fallback path not taken")
-	}
-	if v.Outcome != quest.OutFail {
-		t.Errorf("verdict = %s, want FAIL from fired rule", v.Outcome)
-	}
-}
-
-func TestEvaluate_FallbackEmptyRulesPasses(t *testing.T) {
-	v := evaluate(nonEvalDef{}, gate.Context{})
-	if v.Outcome != quest.OutPass {
-		t.Errorf("verdict = %s, want PASS with no rules", v.Outcome)
-	}
-}
-
-// ---------------------------------------------------------------------------
 // renderCoverVerdict
 // ---------------------------------------------------------------------------
 
@@ -677,137 +624,6 @@ func TestRenderCoverVerdict_Facts(t *testing.T) {
 }
 
 // ---------------------------------------------------------------------------
-// NewLoopCmd
-// ---------------------------------------------------------------------------
-
-func TestNewLoopCmd_Shape(t *testing.T) {
-	cmd := NewLoopCmd(Def())
-	if cmd.Use != "loop" {
-		t.Errorf("Use = %q, want loop", cmd.Use)
-	}
-	if len(cmd.Aliases) != 0 {
-		t.Errorf("Aliases = %v, want none (clean cut: cover removed)", cmd.Aliases)
-	}
-	if cmd.Short == "" {
-		t.Error("Short is empty")
-	}
-	if cmd.RunE == nil {
-		t.Fatal("RunE is nil")
-	}
-	if cmd.Flags().Lookup("measure-only") == nil {
-		t.Error("--measure-only flag is not registered")
-	}
-	modelFlag := cmd.Flags().Lookup("model")
-	if modelFlag == nil {
-		t.Fatal("--model flag is not registered")
-	}
-	if modelFlag.DefValue != "ollama:gemma4:e4b" {
-		t.Errorf("--model default = %q, want ollama:gemma4:e4b", modelFlag.DefValue)
-	}
-	if cmd.Flags().Lookup("max-items") == nil {
-		t.Error("--max-items flag is not registered")
-	}
-	if cmd.Flags().Lookup("generate") != nil {
-		t.Error("--generate flag should be removed (clean cut)")
-	}
-}
-
-func TestNewLoopCmd_RunE_NoManifest(t *testing.T) {
-	chdir(t, t.TempDir()) // no manifest.yaml here
-	cmd := NewLoopCmd(Def())
-	// Register the persistent flags the RunE reads (normally inherited from root).
-	cmd.Flags().String("session", "session.json", "")
-	cmd.Flags().String("out", "out.jsonl", "")
-
-	err := cmd.RunE(cmd, nil)
-	if err == nil {
-		t.Fatal("want error when no manifest is present")
-	}
-	if !strings.Contains(err.Error(), "manifest") {
-		t.Errorf("error = %v, want it to mention manifest", err)
-	}
-}
-
-func TestNewLoopCmd_RunE_MissingSessionFlag(t *testing.T) {
-	chdir(t, t.TempDir())
-	cmd := NewLoopCmd(Def())
-	// No "session" flag registered → GetString("session") errors.
-	if err := cmd.RunE(cmd, nil); err == nil {
-		t.Fatal("want error when the session flag is undefined")
-	}
-}
-
-func TestNewLoopCmd_RunE_MissingOutFlag(t *testing.T) {
-	chdir(t, t.TempDir())
-	cmd := NewLoopCmd(Def())
-	cmd.Flags().String("session", "session.json", "")
-	// "out" flag absent → GetString("out") errors.
-	if err := cmd.RunE(cmd, nil); err == nil {
-		t.Fatal("want error when the out flag is undefined")
-	}
-}
-
-func TestNewLoopCmd_RunE_BackendBuildError(t *testing.T) {
-	dir := t.TempDir()
-	chdir(t, dir)
-	// A valid manifest gets past config.Load, so RunE reaches buildBackend.
-	if err := os.WriteFile(filepath.Join(dir, "manifest.yaml"), []byte(coverManifest), 0o644); err != nil {
-		t.Fatal(err)
-	}
-	cmd := NewLoopCmd(Def())
-	cmd.Flags().String("session", filepath.Join(dir, "session.json"), "")
-	cmd.Flags().String("out", filepath.Join(dir, "out.jsonl"), "")
-	// Generation is ON by default; an unparseable --model (no backend:model colon)
-	// makes buildBackend → llm.FromFlag fail, exercising RunE's backend-error branch.
-	if err := cmd.Flags().Set("model", "bogus-no-colon"); err != nil {
-		t.Fatal(err)
-	}
-
-	err := cmd.RunE(cmd, nil)
-	if err == nil {
-		t.Fatal("want error when --model is unparseable for generate mode")
-	}
-	if !strings.Contains(err.Error(), "--model") {
-		t.Errorf("error = %v, want it to mention the invalid --model", err)
-	}
-}
-
-// coverManifest is a minimal yongol manifest whose build/start commands are the
-// no-op `true` binary, so newLiveProbe(cfg).Up() compiles instantly and no real
-// server is ever spawned (the seeded session is empty → no Measure).
-const coverManifest = `apiVersion: yongol/v1
-kind: Project
-metadata:
-  name: cover-test
-backend:
-  lang: go
-testing:
-  base_url: http://localhost:8080
-  hurl_dir: hurl
-  server:
-    build: "true"
-    start: "true"
-    ready: /health
-`
-
-func TestNewLoopCmd_RunE_RunsCoverOnEmptySession(t *testing.T) {
-	dir := t.TempDir()
-	chdir(t, dir)
-	if err := os.WriteFile(filepath.Join(dir, "manifest.yaml"), []byte(coverManifest), 0o644); err != nil {
-		t.Fatal(err)
-	}
-	// Empty seeded session → runCover loops zero times (no server, no Measure).
-	sessPath := seedCoverSession(t, dir)
-
-	cmd := NewLoopCmd(Def())
-	cmd.Flags().String("session", sessPath, "")
-	cmd.Flags().String("out", filepath.Join(dir, "out.jsonl"), "")
-
-	if err := cmd.RunE(cmd, nil); err != nil {
-		t.Fatalf("RunE over empty session: %v", err)
-	}
-}
-
 func TestRunCover_MaxItemsStopsEarly(t *testing.T) {
 	dir := t.TempDir()
 	sessPath := seedCoverSession(t, dir, coverEP("a"), coverEP("b"))
