@@ -4,10 +4,10 @@ package domain
 
 import (
 	"github.com/park-jun-woo/huma/yongol/cli/custom/pkg/internal/humaquest"
-	"github.com/toulminhq/toulmin/go/pkg/toulmin"
+	"github.com/tangine/tangine/go/pkg/tangine"
 )
 
-func Bind(ctx toulmin.Context, b toulmin.Backing) error {
+func Bind(ctx tangine.Context, b tangine.Backing) error {
 	if err := b.Set(ctx, "def", definition{humaquest.Def()}); err != nil {
 		return err
 	}

@@ -6,11 +6,11 @@ import (
 	"fmt"
 
 	"github.com/park-jun-woo/reins/pkg/gate"
-	"github.com/toulminhq/toulmin/go/pkg/toulmin"
+	"github.com/tangine/tangine/go/pkg/tangine"
 )
 
-func current(ctx toulmin.Context, b toulmin.Backing) (*pending, error) {
-	g, err := toulmin.Arg[gate.Context](ctx, b, "gate")
+func current(ctx tangine.Context, b tangine.Backing) (*pending, error) {
+	g, err := tangine.Arg[gate.Context](ctx, b, "gate")
 	if err != nil {
 		return nil, err
 	}

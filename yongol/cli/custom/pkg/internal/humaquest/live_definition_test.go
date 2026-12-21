@@ -1,5 +1,5 @@
 //ff:func feature=gate type=test control=sequence
-//ff:what Never apply or export a judgment if the TANGO iteration failed.
+//ff:what Never apply or export a judgment if the TANGDOWN iteration failed.
 package humaquest
 
 import (

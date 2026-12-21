@@ -5,10 +5,10 @@ package domain
 import (
 	"fmt"
 
-	"github.com/toulminhq/toulmin/go/pkg/toulmin"
+	"github.com/tangine/tangine/go/pkg/tangine"
 )
 
-func activeFinding(row toulmin.EvalResult) (string, error) {
+func activeFinding(row tangine.EvalResult) (string, error) {
 	var id string
 	for _, entry := range row.Trace {
 		if entry.Role != "counter" || !entry.Activated {

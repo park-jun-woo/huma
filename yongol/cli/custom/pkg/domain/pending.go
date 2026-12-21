@@ -1,5 +1,5 @@
 //ff:type feature=gate type=model
-//ff:what One TANGO judgment in progress.
+//ff:what One TANGDOWN judgment in progress.
 package domain
 
 import (

@@ -1,20 +1,20 @@
 //ff:func feature=gate type=helper control=sequence
-//ff:what Hand the TANGO outcome back to the suspended live measurement.
+//ff:what Hand the TANGDOWN outcome back to the suspended live measurement.
 package domain
 
 import (
 	"fmt"
 
 	"github.com/park-jun-woo/reins/pkg/quest"
-	"github.com/toulminhq/toulmin/go/pkg/toulmin"
+	"github.com/tangine/tangine/go/pkg/tangine"
 )
 
-func Resolve(ctx toulmin.Context, b toulmin.Backing) error {
+func Resolve(ctx tangine.Context, b tangine.Backing) error {
 	p, err := current(ctx, b)
 	if err != nil {
 		return err
 	}
-	v, err := toulmin.Arg[quest.Verdict](ctx, b, "verdict")
+	v, err := tangine.Arg[quest.Verdict](ctx, b, "verdict")
 	if err != nil {
 		return err
 	}

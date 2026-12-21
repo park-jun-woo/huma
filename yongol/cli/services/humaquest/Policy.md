@@ -2,13 +2,13 @@
 
 응답 분기가 없는 API는 일괄 면제하지 않는다. 근거와 분기가 있어야 등급 1, 실행 자료가 있으면 등급 2, 실측한 줄을 전부 실행하고 분기까지 연결했을 때만 등급 3이다.
 
-## tango:주제
+## tangdown:주제
 - 이 문서는 `humaquest` 의 `Policy` 이다
 
-## tango:참조
-- `비교` 는 `tangostd/expression` 에서 참조한다
+## tangdown:참조
+- `비교` 는 `tangstd/expression` 에서 참조한다
 
-## tango:규칙
+## tangdown:규칙
 - `전부 면제` 은 {value: 맥락["excluded"], target: 맥락["branches"]} 을 기준으로 하는 `비교`.`Equals` 쓰는 규칙이다
 - `분기 없음` 은 {value: 맥락["branches"], target: 0} 을 기준으로 하는 `비교`.`Equals` 쓰는 규칙이다
 - `독립 근거` 은 {value: 맥락["oracle"]} 을 기준으로 하는 `비교`.`IsTrue` 쓰는 규칙이다
@@ -17,7 +17,7 @@
 - `측정 없음` 은 {value: 맥락["total"], target: 0} 을 기준으로 하는 `비교`.`Equals` 쓰는 규칙이다
 - `분기 연결 누락` 은 {value: 맥락["bound"]} 을 기준으로 하는 `비교`.`IsNotTrue` 쓰는 규칙이다
 
-## tango:사안
+## tangdown:사안
 
 - `EndpointExempt` 의 경우에
   1. `전부 면제` 은 일반 규칙이다

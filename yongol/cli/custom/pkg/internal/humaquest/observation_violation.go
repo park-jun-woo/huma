@@ -1,5 +1,5 @@
 //ff:func feature=gate type=helper control=selection
-//ff:what Return an independent measurement for one named TANGO counter.
+//ff:what Return an independent measurement for one named TANGDOWN counter.
 package humaquest
 
 import (

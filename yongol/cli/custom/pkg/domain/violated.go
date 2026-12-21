@@ -1,15 +1,15 @@
 //ff:func feature=gate type=helper control=sequence
-//ff:what Read a single measurement. The TANGO graph determines priority.
+//ff:what Read a single measurement. The TANGDOWN graph determines priority.
 package domain
 
-import "github.com/toulminhq/toulmin/go/pkg/toulmin"
+import "github.com/tangine/tangine/go/pkg/tangine"
 
-func Violated(ctx toulmin.Context, b toulmin.Backing) (float64, any) {
+func Violated(ctx tangine.Context, b tangine.Backing) (float64, any) {
 	p, err := current(ctx, b)
 	if err != nil {
 		return 1, err
 	}
-	id, err := toulmin.Arg[string](ctx, b, "id")
+	id, err := tangine.Arg[string](ctx, b, "id")
 	if err != nil {
 		return 1, err
 	}

@@ -1,5 +1,5 @@
 //ff:type feature=gate type=model
-//ff:what Route a live submission to the enclosing TANGO iterator.
+//ff:what Route a live submission to the enclosing TANGDOWN iterator.
 package humaquest
 
 import (

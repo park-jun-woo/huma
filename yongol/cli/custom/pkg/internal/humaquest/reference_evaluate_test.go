@@ -1,4 +1,4 @@
-// Test-only reference for comparing the TANGO findings with the original CRI model.
+// Test-only reference for comparing the TANGDOWN findings with the original CRI model.
 package humaquest
 
 import (

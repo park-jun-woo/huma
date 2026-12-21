@@ -9,7 +9,7 @@ import (
 	"github.com/park-jun-woo/huma/yongol/cli/custom/pkg/internal/analyzer"
 	"github.com/park-jun-woo/huma/yongol/cli/custom/pkg/internal/config"
 	"github.com/park-jun-woo/huma/yongol/cli/custom/pkg/internal/scanner"
-	"github.com/toulminhq/toulmin/go/pkg/toulmin"
+	"github.com/tangine/tangine/go/pkg/tangine"
 )
 
 // isExempt ports bak/cmd/all_exempt.go: an endpoint is short-circuited (SKIPPED)
@@ -35,7 +35,7 @@ func isExempt(ep scanner.Endpoint) (bool, string) {
 			excluded++
 		}
 	}
-	ctx := toulmin.NewContext()
+	ctx := tangine.NewContext()
 	ctx.Set("branches", len(branches))
 	ctx.Set("excluded", excluded)
 	if v, _ := CheckingEndpointExempt(ctx, nil); v <= 0 {

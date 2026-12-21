@@ -2,9 +2,9 @@
 //ff:what Record that the case admitted the live submission.
 package domain
 
-import "github.com/toulminhq/toulmin/go/pkg/toulmin"
+import "github.com/tangine/tangine/go/pkg/tangine"
 
-func Approve(ctx toulmin.Context, b toulmin.Backing) error {
+func Approve(ctx tangine.Context, b tangine.Backing) error {
 	p, err := current(ctx, b)
 	if err != nil {
 		return err

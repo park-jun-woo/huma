@@ -1,5 +1,5 @@
 //ff:func feature=gate type=helper control=selection
-//ff:what Render only the counter selected by the TANGO graph, including the final retry policy.
+//ff:what Render only the counter selected by the TANGDOWN graph, including the final retry policy.
 package humaquest
 
 import (

@@ -2,9 +2,9 @@
 //ff:what Bindings for the reins submission case and instrumented loop.
 package domain
 
-import "github.com/toulminhq/toulmin/go/pkg/toulmin"
+import "github.com/tangine/tangine/go/pkg/tangine"
 
-var Funcs = toulmin.Registry{
+var Funcs = tangine.Registry{
 	"Bind": {Fn: Bind, Usage: `
 out:
   def: any

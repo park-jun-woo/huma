@@ -7,7 +7,7 @@ import (
 	"github.com/park-jun-woo/huma/yongol/cli/custom/pkg/internal/adapter"
 	"github.com/park-jun-woo/huma/yongol/cli/custom/pkg/internal/analyzer"
 	"github.com/park-jun-woo/huma/yongol/cli/custom/pkg/internal/scanner"
-	"github.com/toulminhq/toulmin/go/pkg/toulmin"
+	"github.com/tangine/tangine/go/pkg/tangine"
 )
 
 // computeCRI returns the staged O/D/E evidence ceiling (0..3), faithful to the
@@ -25,7 +25,7 @@ import (
 // COVERED; it falls back to SMOKE (2) as the honest measured tier — the caller's
 // gate/IMPROVE logic decides PASS vs retry from there.
 func computeCRI(ep *scanner.Endpoint, branches []analyzer.ResponseBranch, cov *adapter.CoverageResult, covPresent bool) int {
-	ctx := toulmin.NewContext()
+	ctx := tangine.NewContext()
 	ctx.Set("branches", len(branches))
 	ctx.Set("oracle", hasOracle(ep, cov))
 	if v, _ := CheckingEvidenceAvailable(ctx, nil); v <= 0 {

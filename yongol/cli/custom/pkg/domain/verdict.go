@@ -6,19 +6,19 @@ import (
 	"fmt"
 
 	"github.com/park-jun-woo/reins/pkg/quest"
-	"github.com/toulminhq/toulmin/go/pkg/toulmin"
+	"github.com/tangine/tangine/go/pkg/tangine"
 )
 
-func Verdict(ctx toulmin.Context, b toulmin.Backing) error {
+func Verdict(ctx tangine.Context, b tangine.Backing) error {
 	p, err := current(ctx, b)
 	if err != nil {
 		return err
 	}
-	result, err := toulmin.Arg[map[string]any](ctx, b, "result")
+	result, err := tangine.Arg[map[string]any](ctx, b, "result")
 	if err != nil {
 		return err
 	}
-	rows, ok := result["results"].([]toulmin.EvalResult)
+	rows, ok := result["results"].([]tangine.EvalResult)
 	if !ok || len(rows) != 1 || len(rows[0].Trace) == 0 {
 		return fmt.Errorf("huma: expected one traced submission warrant")
 	}

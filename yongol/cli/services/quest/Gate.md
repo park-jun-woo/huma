@@ -1,11 +1,11 @@
-## tango:주제
+## tangdown:주제
 - 이 문서는 `quest` 의 `Gate` 이다
 
-## tango:참조
+## tangdown:참조
 - `domain` 는 `consumer/pkg/domain` 에서 참조한다
-- `expression` 는 `tangostd/expression` 에서 참조한다
+- `expression` 는 `tangstd/expression` 에서 참조한다
 
-## tango:규칙
+## tangdown:규칙
 - `제출 유효` 는 {value: true} 을 기준으로 하는 `expression`.`IsTrue` 쓰는 규칙이다
 - `검증 기준 없음` 는 {gate: 맥락["gate"], id: "oracle"} 을 기준으로 하는 `domain`.`Violated` 쓰는 규칙이다
 - `측정 깊이 한도` 는 {gate: 맥락["gate"], id: "depth-limit"} 을 기준으로 하는 `domain`.`Violated` 쓰는 규칙이다
@@ -24,7 +24,7 @@
 - `실행 면제` 은 {gate: 맥락["gate"], id: "runtime-reasons"} 을 기준으로 하는 `domain`.`Violated` 쓰는 규칙이다
 - `정적 면제` 은 {gate: 맥락["gate"], id: "static-reasons"} 을 기준으로 하는 `domain`.`Violated` 쓰는 규칙이다
 
-## tango:사안
+## tangdown:사안
 - `검증 깊이 한도` 의 경우에
   1. `측정 깊이 한도` 는 일반 규칙이다
   2. `기회 남음` 는 예외 규칙이다

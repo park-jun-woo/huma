@@ -1,4 +1,4 @@
-extends: reins/yongol
+extends: ../templates/reins/yongol
 apiVersion: yongol/v1
 kind: Project
 metadata:
@@ -7,6 +7,6 @@ roles: []
 backend:
   module: github.com/park-jun-woo/huma/yongol/cli/custom
   controller: opencli
-  tango: ko
+  tangdown: ko
 frontend:
   enabled: false

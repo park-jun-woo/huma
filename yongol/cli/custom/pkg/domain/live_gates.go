@@ -1,5 +1,5 @@
 //ff:func feature=gate type=helper control=sequence
-//ff:what Hold server resources around the complete TANGO iteration.
+//ff:what Hold server resources around the complete TANGDOWN iteration.
 package domain
 
 import (
@@ -7,27 +7,27 @@ import (
 	"os"
 
 	"github.com/park-jun-woo/huma/yongol/cli/custom/pkg/internal/humaquest"
-	"github.com/toulminhq/toulmin/go/pkg/toulmin"
+	"github.com/tangine/tangine/go/pkg/tangine"
 )
 
-func LiveGates(ctx toulmin.Context, b toulmin.Backing) error {
-	session, err := toulmin.Arg[string](ctx, b, "session")
+func LiveGates(ctx tangine.Context, b tangine.Backing) error {
+	session, err := tangine.Arg[string](ctx, b, "session")
 	if err != nil {
 		return err
 	}
-	out, err := toulmin.Arg[string](ctx, b, "out")
+	out, err := tangine.Arg[string](ctx, b, "out")
 	if err != nil {
 		return err
 	}
-	model, err := toulmin.Arg[string](ctx, b, "model")
+	model, err := tangine.Arg[string](ctx, b, "model")
 	if err != nil {
 		return err
 	}
-	limit, err := toulmin.Arg[int64](ctx, b, "limit")
+	limit, err := tangine.Arg[int64](ctx, b, "limit")
 	if err != nil {
 		return err
 	}
-	measureOnly, err := toulmin.Arg[bool](ctx, b, "measure-only")
+	measureOnly, err := tangine.Arg[bool](ctx, b, "measure-only")
 	if err != nil {
 		return err
 	}

@@ -325,7 +325,7 @@ huma와 용골이 `manifest.yaml`을 공유하므로 설정 변환이 필요 없
 
 ## 용골 CLI 빌드
 
-Go 1.27.5 이상과 OpenCLI 상속을 지원하는 `yongl`을 준비합니다. 상대 심볼릭 링크를 지원하는 환경에서 `../reins`와 `../../toulminhq/toulmin`을 준비하고 huma 루트에서 실행합니다.
+Go 1.27.5 이상과 OpenCLI 상속을 지원하는 `yongl`을 준비합니다. 상대 심볼릭 링크를 지원하는 환경에서 `../reins`와 `../../tangine/tangine`을 준비하고 huma 루트에서 실행합니다.
 
 ```bash
 yongl check yongol
@@ -339,12 +339,12 @@ make test
 ```bash
 ulimit -v 8000000
 d=$(mktemp -d)
-timeout 60 tango gen yongol/cli/services/humaquest -t go -o "$d/humaquest" &&
+timeout 60 tangdown gen yongol/cli/services/humaquest -t go -o "$d/humaquest" &&
 cp "$d/humaquest/"*.go yongol/cli/custom/pkg/internal/humaquest/ &&
 timeout 90 go test ./yongol/cli/custom/pkg/internal/humaquest
 ```
 
-[매니페스트](yongol/manifest.yaml)는 reins 모듈과 기능 목록, 추상 사안, 공통 업무 6개를 상대 링크로 연결한 [템플릿](yongol/reins/yongol/cli)을 불러옵니다. `loop --measure-only` 옵션을 지원하기 위해 [OpenCLI 문서](yongol/reins/yongol/cli/api/opencli.yaml)는 huma에서 관리합니다. reins 변경 시 공통 옵션도 맞춰야 합니다.
+[매니페스트](yongol/manifest.yaml)는 reins 모듈과 기능 목록, 추상 사안, 공통 업무 6개를 상대 링크로 연결한 [템플릿](templates/reins/yongol/cli)을 불러옵니다. `loop --measure-only` 옵션을 지원하기 위해 [OpenCLI 문서](templates/reins/yongol/cli/api/opencli.yaml)는 huma에서 관리합니다. reins 변경 시 공통 옵션도 맞춰야 합니다.
 
 `submit`과 [실시간 반복](yongol/cli/services/quest/Loop.md)은 [같은 제출 사안](yongol/cli/services/quest/Gate.md)을 평가합니다. huma가 서버 실행과 종료, Hurl 복원, 커버리지 저장을 담당합니다. 평가 오류가 발생하면 판정을 반영하기 전에 중단합니다. 세션과 내보내기 결과, Hurl 파일은 대상 프로젝트에 저장합니다.
 
