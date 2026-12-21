@@ -7,6 +7,6 @@ roles: []
 backend:
   module: github.com/park-jun-woo/huma/generated
   controller: opencli
-  tango: en
+  tango: ko
 frontend:
   enabled: false
