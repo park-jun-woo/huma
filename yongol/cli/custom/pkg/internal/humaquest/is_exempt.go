@@ -9,6 +9,7 @@ import (
 	"github.com/park-jun-woo/huma/yongol/cli/custom/pkg/internal/analyzer"
 	"github.com/park-jun-woo/huma/yongol/cli/custom/pkg/internal/config"
 	"github.com/park-jun-woo/huma/yongol/cli/custom/pkg/internal/scanner"
+	"github.com/toulminhq/toulmin/go/pkg/toulmin"
 )
 
 // isExempt ports bak/cmd/all_exempt.go: an endpoint is short-circuited (SKIPPED)
@@ -23,20 +24,22 @@ import (
 // exemption/coverage judgment.
 func isExempt(ep scanner.Endpoint) (bool, string) {
 	branches := analyzer.ParseResponses(ep.Responses, ep.Source)
-	if len(branches) == 0 {
-		return false, ""
-	}
-
 	exemptions, err := config.LoadUnreachable()
-	if err != nil || len(exemptions) == 0 {
+	if err != nil {
 		return false, ""
 	}
-
 	key := ep.Method + " " + ep.Path
+	excluded := 0
 	for _, b := range branches {
-		if !config.IsExempt(exemptions, key, b.Status) {
-			return false, ""
+		if config.IsExempt(exemptions, key, b.Status) {
+			excluded++
 		}
+	}
+	ctx := toulmin.NewContext()
+	ctx.Set("branches", len(branches))
+	ctx.Set("excluded", excluded)
+	if v, _ := CheckingEndpointExempt(ctx, nil); v <= 0 {
+		return false, ""
 	}
 	return true, fmt.Sprintf("all %d response branches exempt via unreachable.yaml — nothing to verify for %s", len(branches), key)
 }

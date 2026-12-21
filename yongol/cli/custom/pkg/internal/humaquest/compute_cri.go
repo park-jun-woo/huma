@@ -7,6 +7,7 @@ import (
 	"github.com/park-jun-woo/huma/yongol/cli/custom/pkg/internal/adapter"
 	"github.com/park-jun-woo/huma/yongol/cli/custom/pkg/internal/analyzer"
 	"github.com/park-jun-woo/huma/yongol/cli/custom/pkg/internal/scanner"
+	"github.com/toulminhq/toulmin/go/pkg/toulmin"
 )
 
 // computeCRI returns the staged O/D/E evidence ceiling (0..3), faithful to the
@@ -24,16 +25,23 @@ import (
 // COVERED; it falls back to SMOKE (2) as the honest measured tier — the caller's
 // gate/IMPROVE logic decides PASS vs retry from there.
 func computeCRI(ep *scanner.Endpoint, branches []analyzer.ResponseBranch, cov *adapter.CoverageResult, covPresent bool) int {
-	if !hasOracle(ep, cov) || len(branches) == 0 {
+	ctx := toulmin.NewContext()
+	ctx.Set("branches", len(branches))
+	ctx.Set("oracle", hasOracle(ep, cov))
+	if v, _ := CheckingEvidenceAvailable(ctx, nil); v <= 0 {
 		return 0
 	}
-	if !covPresent {
+	ctx.Set("runtime", covPresent)
+	if v, _ := CheckingExecuted(ctx, nil); v <= 0 {
 		return 1
 	}
-	if cov == nil || cov.Total == 0 {
+	if cov == nil {
 		return 2
 	}
-	if cov.Percent == 100 && branchBindingOK(ep, branches, cov) {
+	ctx.Set("total", cov.Total)
+	ctx.Set("percent", cov.Percent)
+	ctx.Set("bound", branchBindingOK(ep, branches, cov))
+	if v, _ := CheckingCoverageComplete(ctx, nil); v > 0 {
 		return 3
 	}
 	return 2

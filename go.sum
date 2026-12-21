@@ -1,3 +1,5 @@
+github.com/toulminhq/tangostd/go v0.0.0-20261221133041-d4e3961afee6 h1:1h/a34EFKLOERGkG/LSP60IcP6fwPIG8JjI2VbZ6aS4=
+github.com/toulminhq/tangostd/go v0.0.0-20261221133041-d4e3961afee6/go.mod h1:mjgkMJfbOJ2+m+9edDb3CsLnq73TZJC1KtL5IptC/3k=
 go.yaml.in/yaml/v3 v3.0.6 h1:zcDfvjXEqTQmpjniUBLc91xYJMB2c4QOFxEF/LCEckM=
 go.yaml.in/yaml/v3 v3.0.6/go.mod h1:HVTZu1O7/Vkt2N+BFy8Zza+lnLsABggaTM2ZpNIGuKg=
 gopkg.in/check.v1 v0.0.0-20161208181325-20d25e280405 h1:yhCVgyC4o1eVCa2tZl7eS0r+SDo693bJlVdllGtEeKM=

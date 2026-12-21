@@ -4,7 +4,8 @@ go 1.27.5
 
 require (
 	github.com/park-jun-woo/reins v0.0.0
-	github.com/toulminhq/toulmin/go v0.10.1-0.20261214151855-84f7dc320058
+	github.com/toulminhq/tangostd/go v0.0.0-20261221133041-d4e3961afee6
+	github.com/toulminhq/toulmin/go v1.0.0
 	gopkg.in/yaml.v3 v3.0.1
 )
 

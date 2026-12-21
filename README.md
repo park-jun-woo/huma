@@ -336,6 +336,16 @@ make test
 
 `make build` and `make install` regenerate `artifacts/`.
 
+The [endpoint policy](yongol/cli/services/humaquest/Policy.md) determines response exemptions and the CRI evidence ceiling. After editing it, rebuild the local evaluator before running the CLI generator. Run these commands from the repository root.
+
+```bash
+ulimit -v 8000000
+d=$(mktemp -d)
+timeout 60 tango gen yongol/cli/services/humaquest -t go -o "$d/humaquest" &&
+cp "$d/humaquest/"*.go yongol/cli/custom/pkg/internal/humaquest/ &&
+timeout 90 go test ./yongol/cli/custom/pkg/internal/humaquest
+```
+
 The [manifest](yongol/manifest.yaml) loads a [local template](yongol/reins/yongol/cli) with relative links to the reins module, feature catalog, abstract case and six common workflows. The [OpenCLI document](yongol/reins/yongol/cli/api/opencli.yaml) belongs to huma because `loop --measure-only` needs a dedicated option. Keep shared command flags in sync when updating reins.
 
 Both `submit` and [the live loop](yongol/cli/services/quest/Loop.md) evaluate [the same submission case](yongol/cli/services/quest/Gate.md). The live iterator keeps the instrumented server lifecycle, Hurl restoration and coverage persistence in huma. If evaluation fails, it returns before applying the verdict. The session, export and Hurl files belong to the target project.
