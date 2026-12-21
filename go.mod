@@ -1,6 +1,6 @@
 module github.com/park-jun-woo/huma
 
-go 1.27.4
+go 1.27.5
 
 require (
 	github.com/park-jun-woo/reins v0.0.0

@@ -5,7 +5,7 @@ metadata:
   name: huma
 roles: []
 backend:
-  module: github.com/park-jun-woo/huma/generated
+  module: github.com/park-jun-woo/huma/yongol/cli/custom
   controller: opencli
   tango: ko
 frontend:
