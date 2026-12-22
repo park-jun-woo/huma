@@ -3,7 +3,7 @@ name: huma
 description: "Ratchet tool for wall-to-wall Hurl API test generation. Use when writing Hurl tests for SaaS backends, when an endpoint lacks test coverage, or when asked to generate API integration tests. Triggers on keywords: hurl, endpoint test, API test, ratchet, coverage."
 metadata:
   author: park-jun-woo
-  version: "0.3.1"
+  version: "0.4.0"
 ---
 
 # huma — Ratchet-driven Hurl test generator for SaaS APIs
@@ -27,7 +27,7 @@ metadata:
 make install
 ```
 
-Requires **Go 1.27.4+, yongl and a sibling reins checkout**. No cgo dependency — pure Go. Built on the [reins](https://github.com/park-jun-woo/reins) quest framework — only the deterministic gate locks `PASS`.
+Requires **Go 1.27.5+, yongl 1.0.2+ and a sibling reins checkout**. No cgo dependency — pure Go. Built on the [reins](https://github.com/park-jun-woo/reins) quest framework — only the deterministic gate locks `PASS`.
 
 ## Commands
 

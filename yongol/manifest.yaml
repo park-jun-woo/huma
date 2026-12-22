@@ -3,6 +3,7 @@ apiVersion: yongol/v1
 kind: Project
 metadata:
   name: huma
+  version: "0.4.0"
 roles: []
 backend:
   module: github.com/park-jun-woo/huma/yongol/cli/custom

@@ -4,7 +4,7 @@
   <img src="huma.webp" alt="huma" width="480" />
 </p>
 
-[![Version](https://img.shields.io/badge/version-v0.3.1-blue.svg)](https://github.com/park-jun-woo/huma/releases)
+[![Version](https://img.shields.io/badge/version-v0.4.0-blue.svg)](https://github.com/park-jun-woo/huma/releases)
 [![MIT License](https://img.shields.io/badge/license-MIT-blue.svg)](LICENSE)
 [![skills.sh](https://skills.sh/b/park-jun-woo/huma)](https://skills.sh/park-jun-woo/huma)
 
@@ -325,11 +325,12 @@ huma와 용골이 `manifest.yaml`을 공유하므로 설정 변환이 필요 없
 
 ## 용골 CLI 빌드
 
-Go 1.27.5 이상과 OpenCLI 상속을 지원하는 `yongl`을 준비합니다. 상대 심볼릭 링크를 지원하는 환경에서 `../reins`와 `../../tangine/tangine`을 준비하고 huma 루트에서 실행합니다.
+Go 1.27.5 이상과 `metadata.version`을 지원하는 용골(`yongl`) v1.0.2 이상을 준비합니다. 상대 심볼릭 링크를 지원하는 환경에서 `../reins`와 `../../tangine/tangine`을 준비하고 huma 루트에서 실행합니다.
 
 ```bash
 yongl check yongol
 make build
+./huma --version  # huma version 0.4.0
 ./huma --help
 make test
 ```
