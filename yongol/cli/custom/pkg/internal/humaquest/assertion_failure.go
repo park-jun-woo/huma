@@ -6,7 +6,7 @@ import (
 	"fmt"
 
 	"github.com/park-jun-woo/huma/yongol/cli/custom/pkg/internal/scanner"
-	"github.com/park-jun-woo/reins/pkg/quest"
+	"github.com/park-jun-woo/tomun/pkg/quest"
 )
 
 func assertionFailure(ep *scanner.Endpoint, cri, effective int) quest.Verdict {

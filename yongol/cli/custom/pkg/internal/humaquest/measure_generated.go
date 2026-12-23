@@ -6,8 +6,8 @@ package humaquest
 import (
 	"github.com/park-jun-woo/huma/yongol/cli/custom/pkg/internal/adapter"
 	"github.com/park-jun-woo/huma/yongol/cli/custom/pkg/internal/scanner"
-	"github.com/park-jun-woo/reins/pkg/gate"
-	"github.com/park-jun-woo/reins/pkg/quest"
+	"github.com/park-jun-woo/tomun/pkg/gate"
+	"github.com/park-jun-woo/tomun/pkg/quest"
 )
 
 // measureGenerated measures the just-written hurl and returns the verdict plus the

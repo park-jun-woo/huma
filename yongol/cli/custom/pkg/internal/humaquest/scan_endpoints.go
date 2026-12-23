@@ -1,5 +1,5 @@
 //ff:func feature=gate type=helper control=sequence
-//ff:what scanEndpoints — bak/cmd/scan.go 오케스트레이션 이식. 위치인자(openapiPath [linkSourceRoot])로 FindOpenAPIFile→ParseEndpoints/ParseEdgeFunctions→LinkSource를 호출해 []scanner.Endpoint를 반환한다. 세션 쓰기·리포팅 출력은 reins가 담당하므로 버린다.
+//ff:what scanEndpoints — bak/cmd/scan.go 오케스트레이션 이식. 위치인자(openapiPath [linkSourceRoot])로 FindOpenAPIFile→ParseEndpoints/ParseEdgeFunctions→LinkSource를 호출해 []scanner.Endpoint를 반환한다. 세션 쓰기·리포팅 출력은 tomun이 담당하므로 버린다.
 
 package humaquest
 
@@ -13,7 +13,7 @@ import (
 	"github.com/park-jun-woo/huma/yongol/cli/custom/pkg/internal/scanner"
 )
 
-// scanEndpoints ports bak/cmd/scan.go's orchestration. reins scan passes only
+// scanEndpoints ports bak/cmd/scan.go's orchestration. tomun scan passes only
 // positional args, so the OpenAPI source and the optional source root are
 // positionally encoded:
 //
@@ -23,7 +23,7 @@ import (
 // is treated as a Supabase Edge Functions tree; "-" reads OpenAPI/endpoint JSON
 // from stdin. When a link-source root is given, handlers are linked to file:line
 // (in place) using the backend lang from manifest.yaml. Session persistence and
-// link-result reporting from the old cmd glue are dropped — reins owns those.
+// link-result reporting from the old cmd glue are dropped — tomun owns those.
 func scanEndpoints(args ...string) ([]scanner.Endpoint, error) {
 	from := ""
 	if len(args) >= 1 {
@@ -76,7 +76,7 @@ func scanEndpoints(args ...string) ([]scanner.Endpoint, error) {
 			lang = cfg.Scan.Lang
 		}
 		// LinkSource mutates endpoints in place (Source/Line); the returned
-		// LinkResult is reporting-only and now owned by reins, so drop it.
+		// LinkResult is reporting-only and now owned by tomun, so drop it.
 		_ = scanner.LinkSource(endpoints, linkRoot, lang)
 	}
 

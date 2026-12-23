@@ -1,5 +1,5 @@
 //ff:type feature=gate type=model
-//ff:what Bindings for the reins submission case and instrumented loop.
+//ff:what Bindings for the tomun submission case and instrumented loop.
 package domain
 
 import "github.com/tangine/tangine/go/pkg/tangine"

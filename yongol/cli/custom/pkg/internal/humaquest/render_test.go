@@ -9,7 +9,7 @@ import (
 	"testing"
 
 	"github.com/park-jun-woo/huma/yongol/cli/custom/pkg/internal/scanner"
-	"github.com/park-jun-woo/reins/pkg/quest"
+	"github.com/park-jun-woo/tomun/pkg/quest"
 )
 
 // sampleEndpoint is a small, fully-populated endpoint used to drive Render.

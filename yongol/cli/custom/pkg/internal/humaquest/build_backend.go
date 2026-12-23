@@ -3,7 +3,7 @@
 
 package humaquest
 
-import "github.com/park-jun-woo/reins/pkg/llm"
+import "github.com/park-jun-woo/tomun/pkg/llm"
 
 // buildBackend turns the cover command's --generate/--model flags into an llm.Backend.
 // Without --generate it returns nil (manual mode — cover/submit/next behavior is

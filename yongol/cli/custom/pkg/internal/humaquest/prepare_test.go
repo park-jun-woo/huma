@@ -10,7 +10,7 @@ import (
 	"github.com/park-jun-woo/huma/yongol/cli/custom/pkg/internal/hurlcheck"
 	"github.com/park-jun-woo/huma/yongol/cli/custom/pkg/internal/runner"
 	"github.com/park-jun-woo/huma/yongol/cli/custom/pkg/internal/scanner"
-	"github.com/park-jun-woo/reins/pkg/quest"
+	"github.com/park-jun-woo/tomun/pkg/quest"
 )
 
 // validHurl is a conforming .hurl body: a single GET entry referencing the

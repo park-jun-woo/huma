@@ -7,7 +7,7 @@ import (
 	"fmt"
 
 	"github.com/park-jun-woo/huma/yongol/cli/custom/pkg/internal/analyzer"
-	"github.com/park-jun-woo/reins/pkg/quest"
+	"github.com/park-jun-woo/tomun/pkg/quest"
 )
 
 // passVerdict builds the PASS verdict for an achieved CRI tier (SCAFFOLDED/

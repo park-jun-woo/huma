@@ -5,8 +5,8 @@ package humaquest
 import (
 	"fmt"
 
-	"github.com/park-jun-woo/reins/pkg/gate"
-	"github.com/park-jun-woo/reins/pkg/quest"
+	"github.com/park-jun-woo/tomun/pkg/gate"
+	"github.com/park-jun-woo/tomun/pkg/quest"
 )
 
 func judgeCover(def gate.Definition, ctx gate.Context) (quest.Verdict, error) {

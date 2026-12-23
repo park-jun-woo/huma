@@ -7,7 +7,7 @@ import (
 	"strings"
 
 	"github.com/park-jun-woo/huma/yongol/cli/custom/pkg/internal/scanner"
-	"github.com/park-jun-woo/reins/pkg/quest"
+	"github.com/park-jun-woo/tomun/pkg/quest"
 )
 
 // runtimeFailVerdict synthesizes the forced non-PASS verdict for a generated hurl

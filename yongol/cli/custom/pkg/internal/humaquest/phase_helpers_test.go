@@ -3,7 +3,7 @@ package humaquest
 import (
 	"testing"
 
-	"github.com/park-jun-woo/reins/pkg/quest"
+	"github.com/park-jun-woo/tomun/pkg/quest"
 )
 
 // itemWithLog builds an in-memory Item carrying the given Tries and Attempt log.

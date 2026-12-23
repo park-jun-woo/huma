@@ -3,7 +3,7 @@
 
 package humaquest
 
-import "github.com/park-jun-woo/reins/pkg/quest"
+import "github.com/park-jun-woo/tomun/pkg/quest"
 
 // lastOutcome returns the Outcome of the most recent logged Attempt, or "" when
 // the item has no attempts yet. Read-only.

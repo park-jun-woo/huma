@@ -1,1 +1,0 @@
-../../../../../../../reins/yongol/cli/services/quest/GateContract.md
