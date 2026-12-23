@@ -9,12 +9,12 @@ import (
 	"github.com/park-jun-woo/huma/yongol/cli/custom/pkg/internal/config"
 	"github.com/park-jun-woo/huma/yongol/cli/custom/pkg/internal/hurlcheck"
 	"github.com/park-jun-woo/huma/yongol/cli/custom/pkg/internal/scanner"
-	"github.com/park-jun-woo/tomun/pkg/gate"
-	"github.com/park-jun-woo/tomun/pkg/quest"
+	"github.com/park-jun-woo/reins/pkg/gate"
+	"github.com/park-jun-woo/reins/pkg/quest"
 )
 
 // Prepare decodes the raw submission into an evaluation Context. The run-mode flag
-// (tomun auto) is ignored: huma's gate decision does not depend on it. The raw bytes are
+// (reins auto) is ignored: huma's gate decision does not depend on it. The raw bytes are
 // the .hurl file PATH (empty → the conventional path is derived; see locateHurl).
 // Prepare is G5-clean: it never starts a server or runs hurl — only text parsing
 // and file reads. Server build/start, hurl execution, and coverage collection are

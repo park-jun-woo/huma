@@ -4,8 +4,8 @@ package domain
 
 import (
 	"github.com/park-jun-woo/huma/yongol/cli/custom/pkg/internal/humaquest"
-	"github.com/park-jun-woo/tomun/pkg/gate"
-	"github.com/park-jun-woo/tomun/pkg/quest"
+	"github.com/park-jun-woo/reins/pkg/gate"
+	"github.com/park-jun-woo/reins/pkg/quest"
 )
 
 func (d definition) Prepare(s *quest.Session, it *quest.Item, raw []byte, auto bool) (gate.Context, *quest.Verdict, error) {

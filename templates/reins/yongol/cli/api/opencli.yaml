@@ -1,34 +1,34 @@
 opencliVersion: 1.0.0-alpha.16
-info: {title: Tomun, version: "0.4.1", binary: tomun}
+info: {title: Reins, version: "v0.4.0", binary: reins}
 global:
   flags:
     - {name: session, type: string, default: session.json, summary: Quest session file}
     - {name: out, type: string, default: "${binary}-results.jsonl", summary: Export destination}
 commands:
-  tomun scan:
+  reins scan:
     kind: action
     summary: Seed new quest items without duplicating existing keys
     args:
       - {name: inputs, type: string, variadic: true}
-  tomun next:
+  reins next:
     kind: action
     summary: Print the next pending prompt
-  tomun submit:
+  reins submit:
     kind: action
     summary: Evaluate one submission and record the verdict
     flags:
       - {name: key, type: string, required: true, summary: Item key}
       - {name: in, type: string, summary: Hurl file path (default uses the endpoint path) or - for a path on stdin}
-  tomun status:
+  reins status:
     kind: action
     summary: Show the session progress
-  tomun export:
+  reins export:
     kind: action
     summary: Export terminal items to JSONL
-  tomun rules:
+  reins rules:
     kind: action
     summary: List the domain gate rules
-  tomun loop:
+  reins loop:
     kind: action
     summary: Measure live coverage and judge endpoint tests
     flags:

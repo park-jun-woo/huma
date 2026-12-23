@@ -1,1 +1,0 @@
-../../../../../../../tomun/yongol/cli/services/quest/Scan.md

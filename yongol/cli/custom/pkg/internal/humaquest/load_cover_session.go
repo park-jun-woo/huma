@@ -7,10 +7,10 @@ import (
 	"fmt"
 	"os"
 
-	"github.com/park-jun-woo/tomun/pkg/quest"
+	"github.com/park-jun-woo/reins/pkg/quest"
 )
 
-// loadCoverSession loads the seeded session at path. Unlike tomun' loadSession (which
+// loadCoverSession loads the seeded session at path. Unlike reins' loadSession (which
 // creates a fresh empty session for the first scan), cover requires an existing
 // seeded session, so a missing file is a clear, actionable error rather than a silent
 // empty loop.

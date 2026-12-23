@@ -27,7 +27,7 @@ metadata:
 make install
 ```
 
-Requires **Go 1.27.5+, yongl 1.0.2+ and a sibling Tomun checkout**. No cgo dependency — pure Go. Built on the [Tomun](https://github.com/park-jun-woo/tomun) quest framework — only the deterministic gate locks `PASS`.
+Requires **Go 1.27.5+, yongl 1.0.2+ and a sibling reins checkout**. No cgo dependency — pure Go. Built on the [reins](https://github.com/park-jun-woo/reins) quest framework — only the deterministic gate locks `PASS`.
 
 ## Commands
 

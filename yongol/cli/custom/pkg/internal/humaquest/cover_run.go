@@ -6,9 +6,9 @@ package humaquest
 import (
 	"io"
 
-	"github.com/park-jun-woo/tomun/pkg/gate"
-	"github.com/park-jun-woo/tomun/pkg/llm"
-	"github.com/park-jun-woo/tomun/pkg/quest"
+	"github.com/park-jun-woo/reins/pkg/gate"
+	"github.com/park-jun-woo/reins/pkg/llm"
+	"github.com/park-jun-woo/reins/pkg/quest"
 )
 
 // runCover is the cover command's orchestration: it loads the session, compiles the

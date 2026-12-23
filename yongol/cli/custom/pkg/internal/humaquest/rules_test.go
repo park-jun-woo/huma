@@ -7,7 +7,7 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/park-jun-woo/tomun/pkg/gate"
+	"github.com/park-jun-woo/reins/pkg/gate"
 )
 
 func TestRules_CountAndPerPrefix(t *testing.T) {

@@ -9,7 +9,7 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/park-jun-woo/tomun/pkg/quest"
+	"github.com/park-jun-woo/reins/pkg/quest"
 )
 
 func TestGeneratedSubmit(t *testing.T) {

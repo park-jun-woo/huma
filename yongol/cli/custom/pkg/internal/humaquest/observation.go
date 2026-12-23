@@ -7,7 +7,7 @@ import (
 	"github.com/park-jun-woo/huma/yongol/cli/custom/pkg/internal/analyzer"
 	"github.com/park-jun-woo/huma/yongol/cli/custom/pkg/internal/config"
 	"github.com/park-jun-woo/huma/yongol/cli/custom/pkg/internal/hurlcheck"
-	"github.com/park-jun-woo/tomun/pkg/gate"
+	"github.com/park-jun-woo/reins/pkg/gate"
 )
 
 type Observation struct {

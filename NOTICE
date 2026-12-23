@@ -20,7 +20,7 @@ Apache License 2.0
 
 BSD 3-Clause License
   - github.com/spf13/pflag                      v1.0.9
-  - golang.org/x/text                           v0.16.0   (via park-jun-woo/tomun)
+  - golang.org/x/text                           v0.16.0   (via park-jun-woo/reins)
 
 BSD 2-Clause License
   - github.com/russross/blackfriday/v2          v2.1.0    (build/docs dependency of cobra)
@@ -31,8 +31,8 @@ MIT License
   - github.com/cpuguy83/go-md2man/v2             v2.0.6    (build/docs dependency of cobra)
 
 MIT License (same author as huma)
-  - github.com/park-jun-woo/tomun                          quest framework
-  - github.com/tangine/tangine                        rule engine (via Tomun)
+  - github.com/park-jun-woo/reins                          quest framework
+  - github.com/tangine/tangine                        rule engine (via reins)
 
 Full license texts for these modules are available within their respective
 source repositories and in the local Go module cache.

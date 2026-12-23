@@ -3,7 +3,7 @@
 
 package humaquest
 
-import "github.com/park-jun-woo/tomun/pkg/quest"
+import "github.com/park-jun-woo/reins/pkg/quest"
 
 // priorCoverage decodes the Item payload's PrevCoverage (written by Phase 006's
 // cover command on the previous attempt) so Evaluate can compare current vs prior

@@ -1,5 +1,5 @@
 //ff:func feature=gate type=helper control=sequence level=error
-//ff:what jsonlSink.Emit. 아이템 하나를 JSON으로 직렬화해 개행을 붙여 sink 파일에 append한다(파일이 없으면 생성). tomun cli.jsonlSink.Emit 동등 구현.
+//ff:what jsonlSink.Emit. 아이템 하나를 JSON으로 직렬화해 개행을 붙여 sink 파일에 append한다(파일이 없으면 생성). reins cli.jsonlSink.Emit 동등 구현.
 
 package humaquest
 
@@ -7,7 +7,7 @@ import (
 	"encoding/json"
 	"os"
 
-	"github.com/park-jun-woo/tomun/pkg/quest"
+	"github.com/park-jun-woo/reins/pkg/quest"
 )
 
 // Emit appends one JSON-encoded item, newline-terminated, to the sink's file.

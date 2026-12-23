@@ -8,7 +8,7 @@ import (
 	"github.com/park-jun-woo/huma/yongol/cli/custom/pkg/internal/prompt"
 	"github.com/park-jun-woo/huma/yongol/cli/custom/pkg/internal/runner"
 	"github.com/park-jun-woo/huma/yongol/cli/custom/pkg/internal/scanner"
-	"github.com/park-jun-woo/tomun/pkg/quest"
+	"github.com/park-jun-woo/reins/pkg/quest"
 )
 
 // Render returns the authoring prompt + verification context shown by `next`.

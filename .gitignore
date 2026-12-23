@@ -1,4 +1,4 @@
-# Pre-tomun implementation backup (local only)
+# Pre-reins implementation backup (local only)
 bak/
 
 # Test fixture — external backend copy (local only)
@@ -13,7 +13,7 @@ testdata/server/server
 .tsma/
 .whyso/
 
-# Runtime quest state (tomun session + export results)
+# Runtime quest state (reins session + export results)
 session.json
 *-results.jsonl
 

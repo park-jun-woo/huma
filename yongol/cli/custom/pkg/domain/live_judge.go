@@ -7,8 +7,8 @@ import (
 	"fmt"
 
 	"github.com/park-jun-woo/huma/yongol/cli/custom/pkg/internal/humaquest"
-	"github.com/park-jun-woo/tomun/pkg/gate"
-	"github.com/park-jun-woo/tomun/pkg/quest"
+	"github.com/park-jun-woo/reins/pkg/gate"
+	"github.com/park-jun-woo/reins/pkg/quest"
 )
 
 func liveJudge(c context.Context, yield func(any) error) func(gate.Context) (quest.Verdict, error) {

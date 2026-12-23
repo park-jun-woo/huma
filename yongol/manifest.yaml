@@ -1,4 +1,4 @@
-extends: ../templates/tomun/yongol
+extends: ../templates/reins/yongol
 apiVersion: yongol/v1
 kind: Project
 metadata:

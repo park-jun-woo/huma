@@ -4,8 +4,8 @@
 package humaquest
 
 import (
-	"github.com/park-jun-woo/tomun/pkg/gate"
-	"github.com/park-jun-woo/tomun/pkg/quest"
+	"github.com/park-jun-woo/reins/pkg/gate"
+	"github.com/park-jun-woo/reins/pkg/quest"
 )
 
 // generatePrompt builds the user prompt for one generation attempt. The base is the

@@ -1,5 +1,5 @@
 //ff:func feature=gate type=helper control=sequence
-//ff:what Attach the Huma measurement provider to the tomun commands.
+//ff:what Attach the Huma measurement provider to the reins commands.
 package domain
 
 import (

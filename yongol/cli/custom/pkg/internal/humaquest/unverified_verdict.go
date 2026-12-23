@@ -3,7 +3,7 @@
 
 package humaquest
 
-import "github.com/park-jun-woo/tomun/pkg/quest"
+import "github.com/park-jun-woo/reins/pkg/quest"
 
 // unverifiedVerdict builds the UNVERIFIED verdict: a no-signal or under-gated
 // endpoint is never PASS (the §0 invariant, C-01). It maps to quest.OutReview →

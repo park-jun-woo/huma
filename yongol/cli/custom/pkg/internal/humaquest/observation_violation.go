@@ -4,7 +4,7 @@ package humaquest
 
 import (
 	"fmt"
-	"github.com/park-jun-woo/tomun/pkg/quest"
+	"github.com/park-jun-woo/reins/pkg/quest"
 	"strings"
 )
 

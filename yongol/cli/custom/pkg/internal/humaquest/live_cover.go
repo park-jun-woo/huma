@@ -7,7 +7,7 @@ import (
 	"io"
 
 	"github.com/park-jun-woo/huma/yongol/cli/custom/pkg/internal/config"
-	"github.com/park-jun-woo/tomun/pkg/gate"
+	"github.com/park-jun-woo/reins/pkg/gate"
 )
 
 func LiveCover(def gate.Definition, sessionPath, outPath, model string, maxItems int, measureOnly bool, w io.Writer) error {

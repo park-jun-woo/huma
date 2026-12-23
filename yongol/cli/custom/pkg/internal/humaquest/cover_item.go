@@ -4,12 +4,12 @@
 package humaquest
 
 import (
-	"github.com/park-jun-woo/tomun/pkg/gate"
-	"github.com/park-jun-woo/tomun/pkg/llm"
-	"github.com/park-jun-woo/tomun/pkg/quest"
+	"github.com/park-jun-woo/reins/pkg/gate"
+	"github.com/park-jun-woo/reins/pkg/llm"
+	"github.com/park-jun-woo/reins/pkg/quest"
 )
 
-// coverItem measures and evaluates one item, replicating tomun' unexported
+// coverItem measures and evaluates one item, replicating reins' unexported
 // evaluateAndApply head (Prepare → short|Evaluate) with one huma addition: it injects
 // the measured coverage as ctx.Grounds["coverage"] before Evaluate and persists the
 // IMPROVE monotonicity (PrevCoverage/ImproveCount) into the Item payload right after

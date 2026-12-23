@@ -3,7 +3,7 @@
 
 package humaquest
 
-import "github.com/park-jun-woo/tomun/pkg/quest"
+import "github.com/park-jun-woo/reins/pkg/quest"
 
 // lastReason returns the Reason (the rendered Facts string, carrying failed rule
 // IDs and quantified evidence) of the most recent logged Attempt, or "" when the

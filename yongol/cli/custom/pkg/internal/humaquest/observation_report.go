@@ -5,7 +5,7 @@ package humaquest
 import (
 	"fmt"
 
-	"github.com/park-jun-woo/tomun/pkg/quest"
+	"github.com/park-jun-woo/reins/pkg/quest"
 )
 
 func (o *Observation) Report(id string) (quest.Verdict, error) {
