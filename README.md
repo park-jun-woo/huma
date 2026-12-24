@@ -4,7 +4,7 @@
   <img src="huma.webp" alt="huma" width="480" />
 </p>
 
-[![Version](https://img.shields.io/badge/version-v0.4.1-blue.svg)](https://github.com/park-jun-woo/huma/releases)
+[![Version](https://img.shields.io/badge/version-v0.4.2-blue.svg)](https://github.com/park-jun-woo/huma/releases)
 [![MIT License](https://img.shields.io/badge/license-MIT-blue.svg)](LICENSE)
 [![skills.sh](https://skills.sh/b/park-jun-woo/huma)](https://skills.sh/park-jun-woo/huma)
 
@@ -330,7 +330,7 @@ Go 1.27.5 이상과 `metadata.version`을 지원하는 용골(`yongl`) v1.0.2 �
 ```bash
 yongl check yongol
 make build
-./huma --version  # huma version 0.4.1
+./huma --version  # huma version 0.4.2
 ./huma --help
 make test
 ```
